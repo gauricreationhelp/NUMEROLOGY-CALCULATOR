@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>अंक ज्योतिष — Numerology & Lo Shu Grid Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Playfair+Display:wght@600;700&family=Jost:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --bg: #1c1230;
+    --bg-2: #241a3d;
+    --paper: #fbf5e8;
+    --paper-2: #f4ecd9;
+    --gold: #c99a3a;
+    --gold-bright: #e6bc5c;
+    --maroon: #8a2c3b;
+    --ink: #2a1f16;
+    --ink-soft: #6b5a45;
+    --line: rgba(201,154,58,0.35);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  html{ overflow-x:hidden; }
+  body{
+    margin:0;
+    overflow-x:hidden;
+    background:
+      radial-gradient(ellipse at 20% -10%, #34234f 0%, transparent 55%),
+      radial-gradient(ellipse at 90% 0%, #3a2350 0%, transparent 45%),
+      var(--bg);
+    color:var(--paper);
+    font-family:'Jost',sans-serif;
+    min-height:100vh;
+  }
+  .stars{
+    position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.5;
+    background-image:
+      radial-gradient(1.5px 1.5px at 15% 20%, #e6bc5c 60%, transparent),
+      radial-gradient(1.5px 1.5px at 85% 15%, #e6bc5c 60%, transparent),
+      radial-gradient(1px 1px at 40% 60%, #fff 60%, transparent),
+      radial-gradient(1px 1px at 65% 80%, #e6bc5c 60%, transparent),
+      radial-gradient(1.5px 1.5px at 90% 70%, #fff 60%, transparent),
+      radial-gradient(1px 1px at 10% 85%, #e6bc5c 60%, transparent);
+  }
+  header{
+    position:relative; z-index:1;
+    text-align:center;
+    padding:64px 20px 40px;
+  }
+  .arch{
+    width:110px; height:70px; margin:0 auto 18px;
+    border:2px solid var(--gold);
+    border-bottom:none;
+    border-radius:60px 60px 0 0;
+    position:relative;
+  }
+  .arch::after{
+    content:"";
+    position:absolute; left:50%; top:14px; transform:translateX(-50%);
+    width:8px; height:8px; border-radius:50%;
+    background:var(--gold-bright);
+    box-shadow:0 0 10px var(--gold-bright);
+  }
+  header h1{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:700;
+    font-size:clamp(32px, 5vw, 52px);
+    margin:0 0 6px;
+    letter-spacing:.5px;
+    background:linear-gradient(180deg, #f6e3b0, var(--gold));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  header p{
+    margin:0;
+    color:#cbb894;
+    font-size:15px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+  }
+  main{
+    position:relative; z-index:1;
+    max-width:920px;
+    margin:0 auto;
+    padding:0 20px 80px;
+  }
+  .card{
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:14px;
+    padding:32px;
+    margin-bottom:28px;
+    border:1px solid #e2d3ab;
+    box-shadow:0 20px 50px -20px rgba(0,0,0,.6), 0 0 0 1px rgba(201,154,58,.08);
+  }
+  @media(max-width:480px){
+    .card{ padding:20px 16px; }
+    main{ padding:0 12px 60px; }
+  }
+  .card h2{
+    font-family:'Cormorant Garamond', serif;
+    font-size:26px;
+    margin:0 0 4px;
+    color:var(--maroon);
+    display:flex; align-items:center; gap:10px;
+  }
+  .card h2 .tag{
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    letter-spacing:1px;
+    text-transform:uppercase;
+    border:1px solid var(--line);
+    padding:2px 8px;
+    border-radius:20px;
+  }
+  .card > .sub{
+    color:var(--ink-soft);
+    font-size:15px;
+    margin:0 0 22px;
+  }
+  /* FORM */
+  .grid-2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+  }
+  @media(max-width:640px){ .grid-2{grid-template-columns:1fr;} }
+  label{
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    display:block;
+    margin-bottom:6px;
+  }
+  input[type=text], input[type=date]{
+    width:100%;
+    padding:12px 14px;
+    border:1.5px solid #ddc99a;
+    border-radius:8px;
+    background:#fffdf7;
+    font-family:'Jost',sans-serif;
+    font-size:15px;
+    color:var(--ink);
+    outline:none;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  input:focus{
+    border-color:var(--gold);
+    box-shadow:0 0 0 3px rgba(201,154,58,.18);
+  }
+  .field{ margin-bottom:18px; }
+  .numcheck-box{
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:14px 16px;
+  }
+  .hint{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-top:6px;
+    line-height:1.5;
+  }
+  .gender-toggle{
+    display:flex; gap:10px;
+  }
+  .gender-btn{
+    flex:1;
+    padding:12px;
+    border:1.5px solid #ddc99a;
+    background:#fffdf7;
+    border-radius:8px;
+    text-align:center;
+    cursor:pointer;
+    font-size:14px;
+    font-weight:600;
+    color:var(--ink-soft);
+    transition:all .2s;
+  }
+  .gender-btn.active{
+    background:var(--maroon);
+    border-color:var(--maroon);
+    color:#fbf5e8;
+  }
+  .submit-btn{
+    width:100%;
+    margin-top:8px;
+    padding:15px;
+    border:none;
+    border-radius:8px;
+    background:linear-gradient(180deg, var(--gold-bright), var(--gold));
+    color:#2a1f16;
+    font-family:'Jost',sans-serif;
+    font-weight:600;
+    font-size:15.5px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    cursor:pointer;
+    box-shadow:0 8px 20px -8px rgba(201,154,58,.6);
+    transition:transform .15s;
+  }
+  .submit-btn:hover{ transform:translateY(-1px); }
+  .error{
+    color:var(--maroon);
+    font-size:13px;
+    margin-top:8px;
+    display:none;
+    font-weight:600;
+  }
+
+  /* RESULTS */
+  #results{ display:none; }
+  .name-block{ margin-bottom:26px; }
+  .name-block h3{
+    font-size:15px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:0 0 12px;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;
+  }
+  .pill-group{ display:flex; gap:8px; flex-wrap:wrap; }
+  .letters-row{
+    display:flex; flex-wrap:wrap; gap:8px;
+  }
+  .letter-box{
+    width:54px;
+    border:1.5px solid var(--line);
+    border-radius:8px;
+    overflow:hidden;
+    text-align:center;
+    background:#fffdf7;
+  }
+  .letter-box .l{
+    padding:8px 0 6px;
+    font-family:'Cormorant Garamond',serif;
+    font-weight:700;
+    font-size:25px;
+    color:var(--maroon);
+    border-bottom:1px solid var(--line);
+  }
+  .letter-box .n{
+    padding:6px 0 8px;
+    font-family:'Space Mono',monospace;
+    font-size:18px;
+    color:var(--ink);
+  }
+  .sum-pill{
+    font-family:'Space Mono',monospace;
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:4px 14px;
+    font-size:15px;
+    color:var(--maroon);
+    font-weight:700;
+  }
+  .reduced-pill{
+    font-family:'Space Mono',monospace;
+    background:var(--maroon);
+    border:1px solid var(--maroon);
+    border-radius:20px;
+    padding:4px 14px;
+    font-size:14px;
+    color:#fbf5e8;
+    font-weight:700;
+  }
+  .destiny-box{
+    margin-top:6px;
+    display:flex; align-items:center; gap:20px;
+    background:linear-gradient(135deg, var(--maroon), #6d1f2c);
+    border-radius:12px;
+    padding:22px 26px;
+    color:#fbf5e8;
+    flex-wrap:wrap;
+  }
+  .destiny-num{
+    font-family:'Playfair Display',serif;
+    font-size:52px;
+    font-weight:700;
+    color:var(--gold-bright);
+    line-height:1;
+    font-variant-numeric: lining-nums;
+    font-feature-settings:"lnum" 1;
+  }
+  .destiny-text{ flex:1; min-width:200px; }
+  .destiny-text .label{
+    text-transform:uppercase; font-size:12px; letter-spacing:1.5px; color:#e5cfa0; margin-bottom:4px;
+  }
+  .destiny-text .steps{
+    font-family:'Space Mono',monospace; font-size:13px; color:#f1e2c2; opacity:.9;
+  }
+
+  /* birth chart trio */
+  .trio{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:14px;
+  }
+  @media(max-width:640px){ .trio{grid-template-columns:1fr;} }
+  .trio-item{
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:18px;
+    text-align:center;
+  }
+  .trio-item .name{
+    font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px;
+  }
+  .trio-item .val{
+    font-family:'Playfair Display',serif; font-size:42px; font-weight:700; color:var(--maroon); line-height:1;
+    font-variant-numeric: lining-nums; font-feature-settings:"lnum" 1;
+  }
+  .trio-item .desc{ font-size:12px; color:var(--ink-soft); margin-top:6px; min-height:30px;}
+  .trio-item .steps{ font-family:'Space Mono',monospace; font-size:11.5px; color:var(--ink-soft); margin-top:8px; }
+  .kua-note{
+    margin-top:14px; font-size:12px; color:var(--ink-soft); background:#fffdf7; border:1px dashed var(--line); border-radius:8px; padding:10px 14px;
+  }
+
+  /* Lo shu grid */
+  .loshu-wrap{
+    display:flex; gap:32px; flex-wrap:wrap; align-items:flex-start;
+  }
+  .loshu-frame{
+    position:relative;
+    width:100%; max-width:342px;
+    aspect-ratio:1/1;
+    flex:none;
+    margin:10px auto;
+  }
+  .corner{
+    position:absolute; width:26px; height:26px; border:2px solid var(--gold);
+  }
+  .corner.tl{ top:-10px; left:-10px; border-right:none; border-bottom:none; border-radius:8px 0 0 0;}
+  .corner.tr{ top:-10px; right:-10px; border-left:none; border-bottom:none; border-radius:0 8px 0 0;}
+  .corner.bl{ bottom:-10px; left:-10px; border-right:none; border-top:none; border-radius:0 0 0 8px;}
+  .corner.br{ bottom:-10px; right:-10px; border-left:none; border-top:none; border-radius:0 0 8px 0;}
+  .loshu-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    grid-template-rows:repeat(3,1fr);
+    gap:5%;
+    width:100%; height:100%;
+    position:relative;
+    z-index:2;
+    box-sizing:border-box;
+  }
+  .cell{
+    background:#fffdf7;
+    border:1px solid var(--line);
+    border-radius:8px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    position:relative;
+    min-width:0;
+  }
+  .cell .base-num{
+    position:absolute; top:6px; left:8px;
+    font-size:10px; color:#c9b98f; font-family:'Space Mono',monospace;
+  }
+  .cell .digits{
+    font-family:'Space Mono',monospace;
+    font-size:clamp(14px, 5.5vw, 22px); font-weight:700; color:var(--maroon);
+    letter-spacing:1px;
+    word-break:break-all;
+    text-align:center;
+    max-width:92%;
+  }
+  .cell.empty .digits{ color:#d8c9a3; font-size:clamp(12px, 4vw, 16px); }
+  .loshu-svg{ position:absolute; top:0; left:0; width:100%; height:100%; z-index:1; pointer-events:none; }
+  .loshu-side{ flex:1; min-width:260px; }
+
+  /* Personal Year Forecast */
+  .py-strip{
+    display:flex; gap:12px; overflow-x:auto; padding:6px 2px 14px;
+    scrollbar-width:thin;
+  }
+  .py-card{
+    flex:none; width:100px;
+    background:var(--paper-2);
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding:14px 8px;
+    text-align:center;
+    cursor:pointer;
+    transition:transform .15s, border-color .15s;
+  }
+  .py-card:hover{ transform:translateY(-2px); }
+  .py-card.current{
+    background:linear-gradient(160deg, var(--maroon), #6d1f2c);
+    border-color:var(--gold);
+  }
+  .py-card .py-year{
+    font-family:'Space Mono',monospace;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    letter-spacing:.5px;
+  }
+  .py-card.current .py-year{ color:#e5cfa0; }
+  .py-card .py-num{
+    font-family:'Playfair Display',serif;
+    font-weight:700;
+    font-size:32px;
+    color:var(--maroon);
+    line-height:1.3;
+  }
+  .py-card.current .py-num{ color:var(--gold-bright); }
+  .py-card .py-tag{
+    font-size:10px;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:.5px;
+  }
+  .py-card.current .py-tag{ color:#f1e2c2; }
+  .py-card .py-now-badge{
+    display:inline-block; background:var(--gold); color:#2a1f16; font-size:9px; font-weight:700;
+    border-radius:20px; padding:1px 8px; margin-bottom:4px; letter-spacing:.5px;
+  }
+  .py-detail{
+    background:#fffdf7; border:1px dashed var(--line); border-radius:10px;
+    padding:14px 16px; font-size:13px; color:var(--ink); line-height:1.6;
+  }
+  .py-detail .py-detail-steps{
+    font-family:'Space Mono',monospace; font-size:12px; color:var(--ink-soft); margin-top:6px;
+  }
+  .loshu-side h4{
+    font-size:13px; text-transform:uppercase; letter-spacing:1.5px; color:var(--ink-soft); margin:0 0 10px;
+  }
+  .missing-pills{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:22px; }
+  .missing-pill{
+    font-family:'Space Mono',monospace; background:#fbeee0; color:var(--maroon); border:1px solid var(--line);
+    border-radius:6px; padding:4px 9px; font-size:13px; font-weight:700;
+  }
+  .no-missing{ font-size:13px; color:var(--ink-soft); }
+  .arrow-list{ display:flex; flex-direction:column; gap:8px; }
+  .arrow-item{
+    display:flex; justify-content:space-between; align-items:center;
+    background:#fffdf7; border:1px solid var(--line); border-radius:8px; padding:9px 12px; font-size:12.5px;
+  }
+  .arrow-item .a-name{ font-weight:600; color:var(--ink); }
+  .arrow-item .a-nums{ font-family:'Space Mono',monospace; color:var(--ink-soft); font-size:11.5px; }
+  .badge{
+    font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:20px; letter-spacing:.5px; text-transform:uppercase;
+  }
+  .badge.present{ background:var(--gold); color:#2a1f16; }
+  .badge.missing{ background:var(--maroon); color:#fbf5e8; }
+  .badge.partial{ background:#e6ddc4; color:var(--ink-soft); }
+
+  footer{
+    position:relative; z-index:1; text-align:center; padding:20px; color:#8f7fae; font-size:12px;
+  }
+
+  /* password modal */
+  .pw-overlay{
+    position:fixed; inset:0; background:rgba(10,6,20,.75);
+    display:flex; align-items:center; justify-content:center;
+    z-index:999; padding:20px;
+  }
+  .pw-box{
+    background:var(--paper); border-radius:14px; padding:28px;
+    max-width:420px; width:100%;
+    border:1px solid #e2d3ab;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,.7);
+  }
+  .pw-box h3{
+    font-family:'Cormorant Garamond',serif; color:var(--maroon); font-size:22px; margin:0 0 10px;
+  }
+  .pw-box p{ font-size:13px; color:var(--ink-soft); line-height:1.6; margin:0 0 8px; }
+  .pw-formula{
+    font-family:'Space Mono',monospace; background:var(--paper-2); border:1px dashed var(--line);
+    border-radius:8px; padding:8px 10px; font-size:12px; color:var(--ink);
+  }
+  .pw-example{ font-size:12px; color:var(--ink-soft); }
+  #pwInput{
+    width:100%; padding:12px 14px; border:1.5px solid #ddc99a; border-radius:8px;
+    background:#fffdf7; font-family:'Space Mono',monospace; font-size:15px; color:var(--ink);
+    margin:12px 0 6px; outline:none; box-sizing:border-box; letter-spacing:1px;
+  }
+  #pwInput:focus{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,154,58,.18); }
+  #pwError{ color:var(--maroon); font-size:12.5px; font-weight:600; margin-bottom:6px; }
+  .pw-actions{ display:flex; gap:10px; margin-top:10px; }
+  .pw-btn-cancel, .pw-btn-confirm{
+    flex:1; padding:11px; border-radius:8px; font-weight:600; font-size:13.5px;
+    cursor:pointer; border:1.5px solid var(--line);
+  }
+  .pw-btn-cancel{ background:transparent; color:var(--ink-soft); }
+  .pw-btn-confirm{ background:linear-gradient(180deg, var(--gold-bright), var(--gold)); color:#2a1f16; border-color:var(--gold); }
+
+  /* summary card */
+  .summary-grid{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:14px;
+  }
+  @media(max-width:640px){ .summary-grid{ grid-template-columns:1fr 1fr; } }
+  .summary-item{
+    background:var(--paper-2); border:1px solid var(--line); border-radius:10px; padding:14px 16px;
+  }
+  .summary-item .k{ font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--ink-soft); margin-bottom:4px; }
+  .summary-item .v{ font-family:'Cormorant Garamond',serif; font-size:19px; font-weight:700; color:var(--maroon); }
+
+  .results-actions{
+    display:flex; justify-content:flex-end; margin-bottom:14px; gap:10px; flex-wrap:wrap;
+  }
+  .pdf-btn{
+    padding:11px 22px;
+    border:1.5px solid var(--gold);
+    background:transparent;
+    color:var(--gold-bright);
+    font-family:'Jost',sans-serif;
+    font-weight:600;
+    font-size:13.5px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    border-radius:8px;
+    cursor:pointer;
+    display:flex; align-items:center; gap:8px;
+    transition:background .2s, color .2s;
+  }
+  .pdf-btn:hover{ background:var(--gold); color:#2a1f16; }
+  .pdf-btn:disabled{ opacity:.6; cursor:wait; }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+
+<header>
+  <div class="arch"></div>
+  <h1>अंक ज्योतिष</h1>
+  <p>Numerology &amp; Lo Shu Grid Calculator</p>
+</header>
+
+<main>
+
+  <!-- FORM -->
+  <section class="card">
+    <h2>Enter Details <span class="tag">Step 1</span></h2>
+    <p class="sub">Apna poora naam aur janm tithi bharein — chart neeche generate hoga.</p>
+
+    <div class="field">
+      <label for="fullName">Full Name</label>
+      <input type="text" id="fullName" placeholder="e.g. Rakesh Kumar Sharma">
+      <div class="hint">Sirf first name likhna ho toh ek hi shabd daalein. First + Middle + Last daalne ho toh unhe space se alag likhein — jaise "Rakesh Kumar Sharma".</div>
+    </div>
+
+    <div class="field">
+      <label for="dob">Date of Birth</label>
+      <input type="date" id="dob">
+    </div>
+
+    <div class="field numcheck-box">
+      <label style="display:flex; align-items:center; gap:9px; cursor:pointer; text-transform:none; letter-spacing:0; font-size:14px; color:var(--ink);">
+        <input type="checkbox" id="numCheckToggle" checked style="width:17px; height:17px; accent-color:var(--maroon); cursor:pointer;">
+        Number Check Karna Hai? <span style="color:var(--ink-soft); font-weight:400;">(mobile / account no. — optional)</span>
+      </label>
+      <div id="numCountFieldWrap" style="margin-top:12px;">
+        <label for="numCount">Kitne Number Check Karne Hain?</label>
+        <input type="number" id="numCount" min="1" max="10" value="1" style="max-width:140px;">
+      </div>
+      <div id="numInputsWrap"></div>
+    </div>
+
+    <div class="field">
+      <label>Gender</label>
+      <div class="gender-toggle">
+        <div class="gender-btn active" data-gender="male">Male</div>
+        <div class="gender-btn" data-gender="female">Female</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Report Language</label>
+      <div class="gender-toggle">
+        <div class="gender-btn active" data-lang="hi">हिंदी</div>
+        <div class="gender-btn" data-lang="en">English</div>
+      </div>
+    </div>
+
+    <button class="submit-btn" id="calcBtn">Generate Chart</button>
+    <div class="error" id="errorMsg">Kripya Full Name aur Date of Birth bharein.</div>
+  </section>
+
+  <!-- RESULTS -->
+  <div class="results-actions">
+    <button class="pdf-btn" id="pdfBtn">⬇ Quick Summary (PDF)</button>
+    <button class="pdf-btn" id="fullReportBtn" style="background:var(--maroon); color:#fbf5e8; border-color:var(--maroon);">📖 Complete Report (PDF)</button>
+  </div>
+  <div id="results">
+
+    <section class="card" id="summaryCard">
+      <h2>Your Details <span class="tag">Birth Profile</span></h2>
+      <div class="summary-grid">
+        <div class="summary-item"><div class="k">Full Name</div><div class="v" id="sumName">-</div></div>
+        <div class="summary-item"><div class="k">Date of Birth</div><div class="v" id="sumDob">-</div></div>
+        <div class="summary-item"><div class="k">Gender</div><div class="v" id="sumGender">-</div></div>
+        <div class="summary-item"><div class="k">Report Generated</div><div class="v" id="sumDate">-</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Name Numerology <span class="tag">Chaldean System</span></h2>
+      <p class="sub">Har akshar ka number Chaldean chart ke anusaar (1–8, koi 9 nahi hota).</p>
+
+      <div id="nameBlocks"></div>
+
+      <div class="destiny-box">
+        <div class="destiny-num" id="destinyNum">1</div>
+        <div class="destiny-text">
+          <div class="label">Final Destiny Number (Full Name)</div>
+          <div class="steps" id="destinySteps"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="customNumberCard" style="display:none;">
+      <h2>Custom Number Check</h2>
+      <p class="sub">Aapke diye gaye numbers ka total.</p>
+      <div id="customNumberList"></div>
+    </section>
+
+    <section class="card">
+      <h2>Birth Chart Numbers <span class="tag">Driver · Conductor · Kua</span></h2>
+      <p class="sub">Janm tithi se nikale gaye teen mool ank.</p>
+      <div class="trio">
+        <div class="trio-item">
+          <div class="name">Driver (Mulank)</div>
+          <div class="val" id="driverVal">-</div>
+          <div class="desc">Janm-din (date) ke ankon se banta hai</div>
+          <div class="steps" id="driverSteps"></div>
+        </div>
+        <div class="trio-item">
+          <div class="name">Conductor (Bhagyank)</div>
+          <div class="val" id="conductorVal">-</div>
+          <div class="desc">Poori janm-tithi (DD-MM-YYYY) ke sabhi ankon se</div>
+          <div class="steps" id="conductorSteps"></div>
+        </div>
+        <div class="trio-item">
+          <div class="name">Kua Number</div>
+          <div class="val" id="kuaVal">-</div>
+          <div class="desc">Janm-varsh aur ling (gender) ke aadhar par</div>
+          <div class="steps" id="kuaSteps"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Lo Shu Grid <span class="tag">Birth Chart</span></h2>
+      <p class="sub">DOB ke digits + Driver + Conductor + Kua number grid mein unki fixed jagah par place hote hain.</p>
+
+      <div class="loshu-wrap">
+        <div class="loshu-frame">
+          <div class="corner tl"></div><div class="corner tr"></div>
+          <div class="corner bl"></div><div class="corner br"></div>
+          <svg class="loshu-svg" viewBox="0 0 342 342" id="arrowSvg"></svg>
+          <div class="loshu-grid" id="loshuGrid"></div>
+        </div>
+        <div class="loshu-side">
+          <h4>Missing Numbers</h4>
+          <div class="missing-pills" id="missingPills"></div>
+
+          <h4>Planes &amp; Arrows</h4>
+          <div class="arrow-list" id="arrowList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Personal Year Forecast <span class="tag" id="pyRangeTag">Upcoming 10 Years</span></h2>
+      <p class="sub">Aapki Date of Birth (DD/MM) + har saal ke ankon se us saal ka Personal Year nikalta hai.</p>
+
+      <div class="gender-toggle" style="max-width:320px; margin-bottom:16px;">
+        <div class="gender-btn active" data-pyrange="upcoming">Upcoming</div>
+        <div class="gender-btn" data-pyrange="past">Past 10 Years</div>
+      </div>
+
+      <div class="py-strip" id="pyStrip"></div>
+      <div class="py-detail" id="pyDetail"></div>
+
+      <div style="margin-top:18px; display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
+        <div class="field" style="margin-bottom:0;">
+          <label for="pyCustomYear">Koi Bhi Saal Check Karein</label>
+          <input type="number" id="pyCustomYear" placeholder="e.g. 2013" style="max-width:150px;">
+        </div>
+        <button class="pdf-btn" id="pyCustomBtn" style="padding:11px 20px;">Check Year</button>
+      </div>
+    </section>
+
+  </div>
+
+</main>
+
+<div id="pwModal" class="pw-overlay" style="display:none;">
+  <div class="pw-box">
+    <h3>🔒 Report Password</h3>
+    <p>Complete Report PDF password-protected hai. Yeh password aapki hi details se banta hai:</p>
+    <p class="pw-formula">Janm-Varsh (YYYY) + Naam ke pehle 4 CAPITAL letters + Driver + Conductor + Kua</p>
+    <p class="pw-example">Example: 1990 + RAKE + 3 + 6 + 2 → <b>1990RAKE362</b></p>
+    <input type="text" id="pwInput" placeholder="Password yahan daalein">
+    <div id="pwError" style="display:none;">Galat password. Apni Driver/Conductor/Kua numbers upar dekh kar dobara try karein.</div>
+    <div class="pw-actions">
+      <button class="pw-btn-cancel" id="pwCancelBtn">Cancel</button>
+      <button class="pw-btn-confirm" id="pwConfirmBtn">Confirm &amp; Generate</button>
+    </div>
+  </div>
+</div>
+
+<footer>Numerology &amp; Lo Shu Grid Calculator — Chaldean naming system, Vedic Lo Shu grid pratha par aadharit</footer>
+
+<script>
+  // ---------- Chaldean map ----------
+  const CHALDEAN = {};
+  [
+    [1,'AIJQY'],[2,'BKR'],[3,'CGLS'],[4,'DMT'],
+    [5,'EHNX'],[6,'UVW'],[7,'OZ'],[8,'FP']
+  ].forEach(([num,letters])=>{
+    for(const l of letters) CHALDEAN[l]=num;
+  });
+
+  function reduceSteps(n){
+    let steps=[]; let cur=n;
+    while(cur>9){
+      const digits=String(cur).split('').map(Number);
+      const sum=digits.reduce((a,b)=>a+b,0);
+      steps.push(`${digits.join('+')}=${sum}`);
+      cur=sum;
+    }
+    return {final:cur, steps};
+  }
+
+  function nameBreakdown(name){
+    const letters=[...name.toUpperCase()].filter(c=>/[A-Z]/.test(c));
+    const numbers=letters.map(l=>CHALDEAN[l]);
+    const sum=numbers.reduce((a,b)=>a+b,0);
+    return {letters, numbers, sum};
+  }
+
+  // ---------- Gender toggle ----------
+  let gender='male';
+  document.querySelectorAll('.gender-btn[data-gender]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('.gender-btn[data-gender]').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      gender=btn.dataset.gender;
+    });
+  });
+
+  // ---------- Language toggle ----------
+  let reportLang='hi';
+  let lastReport=null;
+
+  // ---------- Dynamic Custom Number inputs ----------
+  const numCountInput = document.getElementById('numCount');
+  const numInputsWrap = document.getElementById('numInputsWrap');
+  const numCountFieldWrap = document.getElementById('numCountFieldWrap');
+  const numCheckToggle = document.getElementById('numCheckToggle');
+
+  function rebuildNumInputs(){
+    let n = parseInt(numCountInput.value, 10);
+    if(isNaN(n) || n<1) n=1;
+    if(n>10){ n=10; numCountInput.value=10; }
+    numInputsWrap.innerHTML='';
+    for(let i=1;i<=n;i++){
+      const div=document.createElement('div');
+      div.className='field';
+      div.innerHTML = `<label>Number ${i}</label><input type="text" class="numItem" placeholder="Mobile / Bank A/C no. ${i}" inputmode="numeric">`;
+      numInputsWrap.appendChild(div);
+    }
+  }
+  numCountInput.addEventListener('input', rebuildNumInputs);
+
+  numCheckToggle.addEventListener('change', ()=>{
+    if(numCheckToggle.checked){
+      numCountFieldWrap.style.display='block';
+      numInputsWrap.style.display='block';
+      rebuildNumInputs();
+    } else {
+      numCountFieldWrap.style.display='none';
+      numInputsWrap.style.display='none';
+      numInputsWrap.innerHTML='';
+    }
+  });
+
+  // Default state on load: checkbox ON, count = 1
+  rebuildNumInputs();
+  document.querySelectorAll('.gender-btn[data-lang]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('.gender-btn[data-lang]').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      reportLang=btn.dataset.lang;
+    });
+  });
+
+  // ---------- Lo Shu grid layout ----------
+  const GRID_LAYOUT=[[4,9,2],[3,5,7],[8,1,6]];
+  const CENTERS={4:[55,55],9:[171,55],2:[287,55],3:[55,171],5:[171,171],7:[287,171],8:[55,287],1:[171,287],6:[287,287]};
+  const PLANES=[
+    {name:'Mental Plane',nums:[4,9,2]},
+    {name:'Emotional Plane',nums:[3,5,7]},
+    {name:'Practical Plane',nums:[8,1,6]},
+    {name:'Thought Plane',nums:[4,3,8]},
+    {name:'Will Plane',nums:[9,5,1]},
+    {name:'Action Plane',nums:[2,7,6]},
+    {name:'Golden Plane',nums:[4,5,6]},
+    {name:'Compassion Plane',nums:[2,5,8]},
+  ];
+
+  function buildLoshuGrid(){
+    const gridEl=document.getElementById('loshuGrid');
+    gridEl.innerHTML='';
+    GRID_LAYOUT.forEach(row=>{
+      row.forEach(num=>{
+        const div=document.createElement('div');
+        div.className='cell';
+        div.id='cell-'+num;
+        div.innerHTML=`<span class="base-num">${num}</span><span class="digits"></span>`;
+        gridEl.appendChild(div);
+      });
+    });
+  }
+  buildLoshuGrid();
+
+  // ==================================================================
+  // COMPLETE NUMEROLOGY CONTENT LIBRARY (for full PDF report)
+  // ==================================================================
+  const PLANET_NAME = {
+    1:{en:'Sun',hi:'सूर्य'}, 2:{en:'Moon',hi:'चंद्र'}, 3:{en:'Jupiter',hi:'बृहस्पति'},
+    4:{en:'Rahu',hi:'राहु'}, 5:{en:'Mercury',hi:'बुध'}, 6:{en:'Venus',hi:'शुक्र'},
+    7:{en:'Ketu',hi:'केतु'}, 8:{en:'Saturn',hi:'शनि'}, 9:{en:'Mars',hi:'मंगल'}
+  };
+  const COLOR_TABLE = {
+    1:{en:['Gold','Orange','Red'], hi:['सुनहरा','नारंगी','लाल']},
+    2:{en:['White','Silver','Light Blue'], hi:['सफेद','चांदी जैसा','हल्का नीला']},
+    3:{en:['Yellow','Violet'], hi:['पीला','बैंगनी']},
+    4:{en:['Blue','Grey'], hi:['नीला','धूसर']},
+    5:{en:['Green'], hi:['हरा']},
+    6:{en:['Pink','White','Light Blue'], hi:['गुलाबी','सफेद','हल्का नीला']},
+    7:{en:['Violet','Grey'], hi:['बैंगनी','धूसर']},
+    8:{en:['Black','Dark Blue','Purple','Grey'], hi:['काला','गहरा नीला','बैंगनी','धूसर']},
+    9:{en:['Red','Crimson'], hi:['लाल','गहरा लाल']}
+  };
+  const LUCKY_TABLE = {
+    1:{friendly:[1,2,3,4,5,7,9], unfriendly:[6,8]},
+    2:{friendly:[1,3,4,7,8,9], unfriendly:[2,5,6]},
+    3:{friendly:[1,2,3,5,6,8,9], unfriendly:[4,7]},
+    4:{friendly:[1,2,5,6,7,9], unfriendly:[3,4,8]},
+    5:{friendly:[1,3,4,5,6,7,8,9], unfriendly:[2]},
+    6:{friendly:[3,4,5,8,9], unfriendly:[1,2,6,7]},
+    7:{friendly:[1,2,4,5], unfriendly:[3,6,7,8,9]},
+    8:{friendly:[2,3,5,6], unfriendly:[1,4,7,8,9]},
+    9:{friendly:[1,2,3,4,5,6,9], unfriendly:[7,8]}
+  };
+  function datesForDigit(d){
+    const out=[];
+    for(let day=1; day<=31; day++){
+      let r=day; while(r>9){ r=String(r).split('').reduce((a,b)=>a+Number(b),0); }
+      if(r===d) out.push(day);
+    }
+    return out;
+  }
+
+  // ---------- Personal Year ----------
+  const PERSONAL_YEAR_MEANING = {
+    1:{en:'New Beginnings', hi:'नई शुरुआत'},
+    2:{en:'Patience & Partnership', hi:'धैर्य और साझेदारी'},
+    3:{en:'Creativity & Expression', hi:'रचनात्मकता और अभिव्यक्ति'},
+    4:{en:'Hard Work & Foundation', hi:'मेहनत और नींव'},
+    5:{en:'Change & Freedom', hi:'बदलाव और स्वतंत्रता'},
+    6:{en:'Responsibility & Home', hi:'जिम्मेदारी और परिवार'},
+    7:{en:'Reflection & Growth', hi:'आत्मचिंतन और विकास'},
+    8:{en:'Power & Achievement', hi:'शक्ति और उपलब्धि'},
+    9:{en:'Completion & Release', hi:'समापन और मुक्ति'}
+  };
+  function computePersonalYear(dd, mm, year){
+    const digits = [
+      ...String(dd).padStart(2,'0').split(''),
+      ...String(mm).padStart(2,'0').split(''),
+      ...String(year).split('')
+    ].map(Number);
+    const sum = digits.reduce((a,b)=>a+b,0);
+    const r = reduceSteps(sum);
+    return { digits, sum, steps:r.steps, final:r.final };
+  }
+
+  let pyDD=null, pyMM=null, pyRange='upcoming';
+
+  function renderPyDetail(entry){
+    const pyDetailEl = document.getElementById('pyDetail');
+    const meaning = PERSONAL_YEAR_MEANING[entry.final][reportLang];
+    const digitsStr = entry.digits.join('+');
+    const stepsStr = entry.steps.length ? ' → '+entry.steps.join(' → ') : '';
+    pyDetailEl.innerHTML = `<b style="color:var(--maroon); font-family:'Cormorant Garamond',serif; font-size:17px;">${entry.yr} — Personal Year ${entry.final} (${meaning})</b>
+      <div class="py-detail-steps">${digitsStr}=${entry.sum}${stepsStr}</div>`;
+  }
+
+  function renderPyStrip(){
+    if(pyDD===null) return;
+    const pyStripEl = document.getElementById('pyStrip');
+    const rangeTag = document.getElementById('pyRangeTag');
+    const currentYear = new Date().getFullYear();
+    let years = [];
+    if(pyRange==='upcoming'){
+      for(let k=0;k<10;k++) years.push(currentYear+k);
+      rangeTag.textContent = reportLang==='hi' ? 'Aane wale 10 Saal' : 'Upcoming 10 Years';
+    } else {
+      for(let k=9;k>=0;k--) years.push(currentYear-k);
+      rangeTag.textContent = reportLang==='hi' ? 'Pichhle 10 Saal' : 'Past 10 Years';
+    }
+    const results = years.map(yr=>({ yr, ...computePersonalYear(pyDD, pyMM, yr) }));
+    pyStripEl.innerHTML = results.map((entry,idx)=>{
+      const isCurrent = entry.yr === currentYear;
+      const meaning = PERSONAL_YEAR_MEANING[entry.final][reportLang];
+      return `<div class="py-card ${isCurrent?'current':''}" data-idx="${idx}">
+        ${isCurrent? `<div class="py-now-badge">${reportLang==='hi'?'ABHI':'NOW'}</div><br>`:''}
+        <div class="py-year">${entry.yr}</div>
+        <div class="py-num">${entry.final}</div>
+        <div class="py-tag">${meaning}</div>
+      </div>`;
+    }).join('');
+    pyStripEl.querySelectorAll('.py-card').forEach(card=>{
+      card.addEventListener('click', ()=> renderPyDetail(results[Number(card.dataset.idx)]));
+    });
+    const cur = results.find(r=>r.yr===currentYear) || results[0];
+    renderPyDetail(cur);
+  }
+
+  document.querySelectorAll('.gender-btn[data-pyrange]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.gender-btn[data-pyrange]').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      pyRange = btn.dataset.pyrange;
+      renderPyStrip();
+    });
+  });
+
+  document.getElementById('pyCustomBtn').addEventListener('click', ()=>{
+    if(pyDD===null){ alert('Pehle apni details bharkar "Generate Chart" dabayein.'); return; }
+    const yr = parseInt(document.getElementById('pyCustomYear').value, 10);
+    if(!yr || yr<1000 || yr>9999){ alert('Kripya sahi 4-digit saal daalein (jaise 2013).'); return; }
+    const entry = { yr, ...computePersonalYear(pyDD, pyMM, yr) };
+    renderPyDetail(entry);
+  });
+
+  const MULANK_PROFILES = {
+  1:{
+    dates:'1, 10, 19, 28',
+    en:{
+      personality:"Your Mulank is 1, ruled by the Sun — the king of planets and the giver of life-energy. People governed by 1 carry natural leadership, courage and a strong sense of individuality. You dislike being told what to do and prefer charting your own course. Like the Sun that gives light to everyone without expecting anything back, you are generous, warm and a natural provider for those around you. You have strong willpower, quick decision-making ability and a magnetic presence that draws people to follow you.",
+      strengths:"You are original, ambitious and highly self-motivated. You make an excellent leader, entrepreneur or pioneer because you are unafraid to walk a new path. Your confidence inspires others, and you recover quickly from setbacks because you refuse to see yourself as a victim of circumstance.",
+      weaknesses:"Your biggest challenge is ego and impatience. You can become domineering, unwilling to take advice, and quick to anger when you feel disrespected or ignored. Learn to listen before you lead — collaboration will take you further than control.",
+      parenting:"As a parent you are protective and want your children to be independent achievers like you. Be careful not to impose your own ambitions on them; give them room to find their own path while you continue to guide from the front."
+    },
+    hi:{
+      personality:"आपका मूलांक 1 है, जिसका स्वामी सूर्य है — ग्रहों का राजा और जीवन-ऊर्जा का दाता। अंक 1 से प्रभावित लोगों में स्वाभाविक नेतृत्व क्षमता, साहस और अपनी अलग पहचान बनाने की तीव्र इच्छा होती है। आपको आदेश मानना पसंद नहीं, आप अपना रास्ता खुद बनाना चाहते हैं। जैसे सूर्य बिना कुछ मांगे सबको रोशनी देता है, वैसे ही आप उदार, स्नेही और अपने आसपास के लोगों के लिए एक सहारा होते हैं। आपमें दृढ़ इच्छाशक्ति, त्वरित निर्णय लेने की क्षमता और एक ऐसा आकर्षण होता है जो लोगों को आपका अनुसरण करने को प्रेरित करता है।",
+      strengths:"आप मौलिक, महत्वाकांक्षी और आत्म-प्रेरित व्यक्ति हैं। आप एक बेहतरीन नेता, उद्यमी या अग्रणी साबित होते हैं क्योंकि आप नए रास्ते पर चलने से नहीं डरते। आपका आत्मविश्वास दूसरों को प्रेरित करता है और आप असफलताओं से जल्दी उबर जाते हैं क्योंकि आप खुद को परिस्थितियों का शिकार नहीं मानते।",
+      weaknesses:"आपकी सबसे बड़ी चुनौती अहंकार और अधीरता है। जब आपको लगे कि आपका सम्मान नहीं हो रहा, तो आप जिद्दी और गुस्सैल हो सकते हैं। सलाह सुनना सीखें — नेतृत्व से पहले सहयोग करना आपको और आगे ले जाएगा।",
+      parenting:"एक माता-पिता के रूप में आप सुरक्षात्मक होते हैं और चाहते हैं कि आपके बच्चे भी आपकी तरह स्वतंत्र और सफल बनें। ध्यान रखें कि अपनी महत्वाकांक्षाएं उन पर न थोपें; उन्हें अपना रास्ता खुद खोजने की जगह दें।"
+    }
+  },
+  2:{
+    dates:'2, 11, 20, 29',
+    en:{
+      personality:"Your Mulank is 2, ruled by the Moon — the planet of emotion, intuition and imagination. You are gentle, sensitive and deeply caring, with a natural gift for reading other people's moods. You value harmony over conflict and often play the role of peacemaker in your circle. Your intuition is strong, and your feminine, nurturing energy — regardless of gender — draws people to confide in you. You love art, music and beauty in all its forms, and your emotional depth makes you an empathetic friend and partner.",
+      strengths:"You are diplomatic, cooperative and an excellent listener. Your imagination and sense of aesthetics make you gifted in creative, counselling or hospitality-related fields. You adapt easily to new environments and rarely hold grudges.",
+      weaknesses:"You can be indecisive, overly dependent on others' approval, and prone to mood swings. You often find it hard to say no, which can leave you emotionally drained. Build inner confidence so your kindness isn't taken for granted.",
+      parenting:"You are an affectionate, emotionally attuned parent who creates a warm home. Guard against being overprotective — your children need room to face small struggles on their own so they can build their own resilience."
+    },
+    hi:{
+      personality:"आपका मूलांक 2 है, जिसका स्वामी चंद्रमा है — भावना, अंतर्ज्ञान और कल्पना का ग्रह। आप कोमल, संवेदनशील और गहराई से देखभाल करने वाले व्यक्ति हैं, जिनमें दूसरों के मन की बात समझने की स्वाभाविक क्षमता होती है। आप टकराव के बजाय सामंजस्य को प्राथमिकता देते हैं और अक्सर अपने समूह में शांतिदूत की भूमिका निभाते हैं। आपका अंतर्ज्ञान प्रबल है, और आपकी कोमल, पोषणकारी ऊर्जा — चाहे लिंग कोई भी हो — लोगों को आप पर भरोसा करने के लिए आकर्षित करती है। आपको कला, संगीत और सौंदर्य पसंद है, और आपकी भावनात्मक गहराई आपको एक सहानुभूतिपूर्ण मित्र और साथी बनाती है।",
+      strengths:"आप कूटनीतिक, सहयोगी और उत्कृष्ट श्रोता हैं। आपकी कल्पनाशक्ति और सौंदर्यबोध आपको रचनात्मक, परामर्श या आतिथ्य से जुड़े क्षेत्रों में प्रतिभाशाली बनाते हैं। आप नए वातावरण में आसानी से ढल जाते हैं और शायद ही किसी से मन में द्वेष रखते हैं।",
+      weaknesses:"आप अनिर्णायक हो सकते हैं, दूसरों की स्वीकृति पर अत्यधिक निर्भर हो सकते हैं, और मूड में बदलाव का अनुभव कर सकते हैं। आपको 'ना' कहना कठिन लगता है, जिससे आप भावनात्मक रूप से थक सकते हैं। आंतरिक आत्मविश्वास बनाएं ताकि आपकी दयालुता का लोग फायदा न उठाएं।",
+      parenting:"आप एक स्नेही, भावनात्मक रूप से जुड़े हुए माता-पिता हैं जो घर में गर्मजोशी भरा माहौल बनाते हैं। अति-सुरक्षात्मक होने से बचें — आपके बच्चों को छोटी-छोटी चुनौतियों का खुद सामना करने का मौका मिलना चाहिए ताकि वे अपनी सहनशक्ति बना सकें।"
+    }
+  },
+  3:{
+    dates:'3, 12, 21, 30',
+    en:{
+      personality:"Your Mulank is 3, ruled by Jupiter — the guru of all planets and the symbol of wisdom, knowledge and expansion. You are creative, expressive and naturally optimistic, with an enthusiasm for life that others find infectious. You have a gift for communication, whether speaking, writing or any other form of creative expression, and you love sharing ideas and helping others grow. Jupiter also gives you a philosophical, sometimes spiritual streak, and a strong moral compass that makes you a trusted advisor.",
+      strengths:"You are a gifted communicator, teacher and idea-generator. Your analytical mind combined with your creativity helps you solve complex problems in unconventional ways. You are generous with knowledge and genuinely enjoy uplifting the people around you.",
+      weaknesses:"You can develop a sense of superiority, believing you always know best, which makes it hard for you to accept criticism or others' viewpoints. You may also multi-task excessively, leaving projects half-finished. Learn to focus and to listen as much as you speak.",
+      parenting:"You are an engaged, encouraging parent who pushes your children toward personal growth. Be careful not to project your own unmet dreams onto them — support their choices even when they differ from your vision."
+    },
+    hi:{
+      personality:"आपका मूलांक 3 है, जिसका स्वामी बृहस्पति है — सभी ग्रहों का गुरु और ज्ञान, बुद्धि व विस्तार का प्रतीक। आप रचनात्मक, अभिव्यंजक और स्वाभाविक रूप से आशावादी हैं, और जीवन के प्रति आपका उत्साह दूसरों को भी प्रेरित करता है। आपमें संचार का हुनर है — चाहे बोलना हो, लिखना हो या कोई अन्य रचनात्मक अभिव्यक्ति — और आप विचार साझा करना तथा दूसरों को आगे बढ़ाने में मदद करना पसंद करते हैं। बृहस्पति आपको एक दार्शनिक, कभी-कभी आध्यात्मिक झुकाव और एक मजबूत नैतिक दिशा-बोध भी देता है, जो आपको एक विश्वसनीय सलाहकार बनाता है।",
+      strengths:"आप एक प्रतिभाशाली संचारक, शिक्षक और विचारक हैं। आपकी विश्लेषणात्मक सोच आपकी रचनात्मकता के साथ मिलकर आपको जटिल समस्याओं को अनोखे तरीकों से हल करने में मदद करती है। आप ज्ञान बांटने में उदार हैं और अपने आसपास के लोगों को ऊपर उठाने में सच्चा आनंद लेते हैं।",
+      weaknesses:"आपमें श्रेष्ठता की भावना विकसित हो सकती है, यह मानते हुए कि आप हमेशा सही हैं, जिससे आपके लिए आलोचना या दूसरों के दृष्टिकोण स्वीकार करना कठिन हो जाता है। आप कई काम एक साथ करने की कोशिश में उन्हें अधूरा भी छोड़ सकते हैं। ध्यान केंद्रित करना और उतना ही सुनना सीखें जितना बोलते हैं।",
+      parenting:"आप एक सक्रिय, प्रोत्साहित करने वाले माता-पिता हैं जो अपने बच्चों को व्यक्तिगत विकास की ओर धकेलते हैं। ध्यान रखें कि अपने अधूरे सपने उन पर न थोपें — उनके निर्णयों का समर्थन करें भले ही वे आपकी सोच से अलग हों।"
+    }
+  }};
+
+  Object.assign(MULANK_PROFILES, {
+  4:{
+    dates:'4, 13, 22, 31',
+    en:{
+      personality:"Your Mulank is 4, ruled by Rahu — the shadow planet associated with unconventional thinking, ambition and rapid transformation. You are practical, disciplined and hardworking, with a strong sense of structure and duty. You think differently from the crowd and are often years ahead of your time, which can make you feel misunderstood. You value stability but are also drawn to sudden, big changes — a paradox that defines much of your journey. Once you commit to a goal, you pursue it with relentless focus.",
+      strengths:"You are dependable, systematic and an excellent planner and builder — of businesses, systems or homes. Your unconventional perspective often leads to breakthrough ideas that others are too conventional to see. You are loyal to the people and causes you believe in.",
+      weaknesses:"You can be stubborn, rigid and resistant to change once you've formed an opinion. Frustration and sudden mood swings surface when things don't go according to plan. Financial ups and downs are common — build reserves during good phases.",
+      parenting:"You are a structured, responsible parent who instils discipline and strong values. Try to balance rules with warmth — your children need to feel emotionally safe, not just well-organised."
+    },
+    hi:{
+      personality:"आपका मूलांक 4 है, जिसका स्वामी राहु है — एक छाया ग्रह जो अपरंपरागत सोच, महत्वाकांक्षा और तीव्र परिवर्तन से जुड़ा है। आप व्यावहारिक, अनुशासित और मेहनती हैं, जिनमें संरचना और कर्तव्य की गहरी समझ है। आप भीड़ से अलग सोचते हैं और अक्सर अपने समय से आगे होते हैं, जिस वजह से लोग आपको गलत समझ सकते हैं। आप स्थिरता को महत्व देते हैं लेकिन अचानक बड़े बदलावों की ओर भी आकर्षित होते हैं — यही विरोधाभास आपकी यात्रा को परिभाषित करता है। एक बार जब आप किसी लक्ष्य के प्रति प्रतिबद्ध हो जाते हैं, तो पूरे फोकस के साथ उसका पीछा करते हैं।",
+      strengths:"आप भरोसेमंद, व्यवस्थित और व्यवसाय, प्रणाली या घर बनाने में एक उत्कृष्ट योजनाकार हैं। आपका अपरंपरागत नजरिया अक्सर ऐसे विचारों तक ले जाता है जिन्हें पारंपरिक सोच वाले लोग नहीं देख पाते। आप जिन लोगों और उद्देश्यों में विश्वास करते हैं, उनके प्रति वफादार रहते हैं।",
+      weaknesses:"एक बार राय बना लेने के बाद आप जिद्दी और बदलाव के प्रति प्रतिरोधी हो सकते हैं। जब चीजें योजना के अनुसार नहीं होतीं, तो निराशा और अचानक मूड बदलाव सामने आते हैं। आर्थिक उतार-चढ़ाव सामान्य है — अच्छे समय में बचत करें।",
+      parenting:"आप एक व्यवस्थित, जिम्मेदार माता-पिता हैं जो अनुशासन और मजबूत मूल्य सिखाते हैं। नियमों के साथ स्नेह का संतुलन बनाए रखने की कोशिश करें — आपके बच्चों को व्यवस्थित होने के साथ-साथ भावनात्मक रूप से सुरक्षित महसूस करना भी जरूरी है।"
+    }
+  },
+  5:{
+    dates:'5, 14, 23',
+    en:{
+      personality:"Your Mulank is 5, ruled by Mercury — the planet of communication, intellect and adaptability. You are quick-witted, curious and a natural communicator who thinks on your feet. You crave freedom, variety and new experiences, and routine bores you quickly. Your mind moves fast, jumping between ideas, which makes you excellent in fields requiring versatility. You are socially magnetic, charming in conversation, and often the person others turn to for clever solutions or witty advice.",
+      strengths:"You are versatile, articulate and mentally agile — a natural in sales, media, writing, teaching or any field that rewards quick thinking. You adapt to change faster than almost anyone and rarely get stuck in one way of doing things.",
+      weaknesses:"You can be restless, inconsistent and easily distracted, jumping from one interest to the next without finishing what you started. Impulsive decisions, especially around money or commitments, can create instability. Discipline is your growth lesson.",
+      parenting:"You are a fun, communicative parent who keeps home life lively and full of new experiences. Work on providing consistency and routine, which balances your children's need for both stimulation and stability."
+    },
+    hi:{
+      personality:"आपका मूलांक 5 है, जिसका स्वामी बुध है — संचार, बुद्धि और अनुकूलनशीलता का ग्रह। आप तीव्र बुद्धि वाले, जिज्ञासु और स्वाभाविक रूप से अच्छे संचारक हैं जो तुरंत सोच सकते हैं। आपको स्वतंत्रता, विविधता और नए अनुभवों की चाह रहती है, और नियमित दिनचर्या से आप जल्दी ऊब जाते हैं। आपका मन तेजी से एक विचार से दूसरे विचार पर जाता है, जिससे आप बहुमुखी क्षेत्रों में उत्कृष्ट प्रदर्शन करते हैं। आप सामाजिक रूप से आकर्षक हैं, बातचीत में सहज हैं, और अक्सर लोग चतुर सलाह के लिए आपके पास आते हैं।",
+      strengths:"आप बहुमुखी, वाक्पटु और मानसिक रूप से चुस्त हैं — बिक्री, मीडिया, लेखन, शिक्षण या किसी भी ऐसे क्षेत्र में स्वाभाविक हैं जहां तेज सोच का महत्व है। आप लगभग किसी से भी तेजी से बदलाव के अनुकूल ढल जाते हैं और एक ही तरीके में अटके नहीं रहते।",
+      weaknesses:"आप बेचैन, असंगत और आसानी से विचलित हो सकते हैं, एक रुचि से दूसरी पर कूदते हुए बिना शुरू किया काम पूरा किए। पैसे या प्रतिबद्धताओं के मामले में आवेगी निर्णय अस्थिरता ला सकते हैं। अनुशासन आपका विकास-पाठ है।",
+      parenting:"आप एक मज़ेदार, संवादप्रिय माता-पिता हैं जो घर के माहौल को जीवंत और नए अनुभवों से भरा रखते हैं। निरंतरता और दिनचर्या देने पर काम करें, जो आपके बच्चों की उत्तेजना और स्थिरता दोनों की जरूरतों को संतुलित करे।"
+    }
+  },
+  6:{
+    dates:'6, 15, 24',
+    en:{
+      personality:"Your Mulank is 6, ruled by Venus — the planet of love, beauty and harmony. You are affectionate, charming and deeply appreciative of comfort, art and refined living. People are drawn to your warmth, your sense of style and your genuine care for their well-being. You are a natural host, peacemaker and romantic at heart, and family and close relationships mean everything to you. Your taste is often impeccable, and you have a gift for creating beauty and harmony wherever you go.",
+      strengths:"You are loving, loyal and generous, making you an outstanding friend, partner and family member. You have real talent in art, design, hospitality, fashion or any creative, people-facing field. You are diplomatic and instinctively know how to make others feel comfortable.",
+      weaknesses:"You can be indulgent — drawn to luxury, comfort and pleasure to a fault — and may struggle with commitment or overspending. Your desire to keep everyone happy can lead you to avoid necessary confrontations, and you may compromise your own needs to preserve peace.",
+      parenting:"You are a warm, loving parent who creates a beautiful, comfortable home life. Be mindful of over-indulging your children — healthy boundaries matter as much as affection."
+    },
+    hi:{
+      personality:"आपका मूलांक 6 है, जिसका स्वामी शुक्र है — प्रेम, सौंदर्य और सामंजस्य का ग्रह। आप स्नेही, आकर्षक और आराम, कला व परिष्कृत जीवनशैली की गहरी सराहना करने वाले व्यक्ति हैं। लोग आपकी गर्मजोशी, आपकी शैली और उनके कल्याण की सच्ची परवाह से आकर्षित होते हैं। आप स्वाभाविक रूप से एक अच्छे मेजबान, शांतिदूत और दिल से रोमांटिक हैं, और परिवार व करीबी रिश्ते आपके लिए सबसे मायने रखते हैं। आपकी पसंद अक्सर बेदाग होती है, और जहां भी आप जाते हैं वहां सुंदरता व सामंजस्य लाने का हुनर आपमें है।",
+      strengths:"आप प्रेमपूर्ण, वफादार और उदार हैं, जो आपको एक शानदार मित्र, साथी और परिवार का सदस्य बनाता है। आपमें कला, डिज़ाइन, आतिथ्य, फैशन या किसी भी रचनात्मक, लोगों से जुड़े क्षेत्र में वास्तविक प्रतिभा है। आप कूटनीतिक हैं और सहज रूप से जानते हैं कि दूसरों को सहज कैसे महसूस कराया जाए।",
+      weaknesses:"आप विलासिता, आराम और सुख की ओर अत्यधिक झुक सकते हैं, और प्रतिबद्धता या अधिक खर्च से जूझ सकते हैं। सबको खुश रखने की आपकी इच्छा आपको जरूरी टकरावों से बचने के लिए प्रेरित कर सकती है, और आप शांति बनाए रखने के लिए अपनी जरूरतों से समझौता कर सकते हैं।",
+      parenting:"आप एक स्नेही, प्रेमपूर्ण माता-पिता हैं जो एक सुंदर, आरामदायक घरेलू जीवन बनाते हैं। अपने बच्चों को अत्यधिक लाड़-प्यार देने से सावधान रहें — स्वस्थ सीमाएं भी स्नेह जितनी ही महत्वपूर्ण हैं।"
+    }
+  }});
+
+  Object.assign(MULANK_PROFILES, {
+  7:{
+    dates:'7, 16, 25',
+    en:{
+      personality:"Your Mulank is 7, ruled by Ketu — the planet of spirituality, mysticism and detachment from the material world. You are introspective, analytical and deeply drawn to knowledge, philosophy or the mysteries of life. You often prefer solitude over crowds, needing time alone to think and process. Your mind works in unique, sometimes unconventional ways, and you have a natural inclination toward research, spirituality or specialised fields most people never explore. People often find you mysterious, wise beyond your years, or hard to fully know.",
+      strengths:"You are highly intelligent, intuitive and an excellent researcher or specialist. Your ability to see beyond surface appearances makes you a deep thinker and often a spiritual guide for others. You are self-reliant and rarely swayed by popular opinion.",
+      weaknesses:"You can become withdrawn, secretive and emotionally distant, finding it hard to open up even to loved ones. Skepticism can turn into cynicism, and you may isolate yourself during difficult periods rather than seeking support. Practice trusting a few close people.",
+      parenting:"You are a thoughtful, principled parent who teaches through wisdom and example rather than strict control. Make deliberate effort to express affection openly — your children benefit from knowing your inner world, not just your guidance."
+    },
+    hi:{
+      personality:"आपका मूलांक 7 है, जिसका स्वामी केतु है — आध्यात्मिकता, रहस्यवाद और भौतिक संसार से अलगाव का ग्रह। आप आत्मनिरीक्षक, विश्लेषणात्मक और ज्ञान, दर्शन या जीवन के रहस्यों की ओर गहराई से आकर्षित होते हैं। आप अक्सर भीड़ के बजाय एकांत पसंद करते हैं, सोचने और समझने के लिए अकेले समय चाहते हैं। आपका मन अनोखे, कभी-कभी अपरंपरागत तरीकों से काम करता है, और आपमें शोध, आध्यात्मिकता या विशेष क्षेत्रों की ओर स्वाभाविक झुकाव है जिन्हें अधिकांश लोग कभी नहीं खोजते। लोग अक्सर आपको रहस्यमय, उम्र से अधिक बुद्धिमान, या पूरी तरह समझ पाना कठिन मानते हैं।",
+      strengths:"आप अत्यंत बुद्धिमान, सहज ज्ञानी और एक उत्कृष्ट शोधकर्ता या विशेषज्ञ हैं। सतह से परे देखने की आपकी क्षमता आपको एक गहन विचारक और अक्सर दूसरों के लिए आध्यात्मिक मार्गदर्शक बनाती है। आप आत्मनिर्भर हैं और लोकप्रिय राय से शायद ही प्रभावित होते हैं।",
+      weaknesses:"आप अंतर्मुखी, गोपनीय और भावनात्मक रूप से दूर हो सकते हैं, अपनों के सामने भी खुलना कठिन पाते हैं। संदेह निराशावाद में बदल सकता है, और कठिन समय में आप सहायता मांगने के बजाय खुद को अलग-थलग कर सकते हैं। कुछ करीबी लोगों पर भरोसा करने का अभ्यास करें।",
+      parenting:"आप एक विचारशील, सिद्धांतवादी माता-पिता हैं जो सख्त नियंत्रण के बजाय ज्ञान और उदाहरण से सिखाते हैं। खुलकर स्नेह व्यक्त करने का सचेत प्रयास करें — आपके बच्चों को आपके मार्गदर्शन के साथ-साथ आपकी भीतरी दुनिया को जानने से भी लाभ होता है।"
+    }
+  },
+  8:{
+    dates:'8, 17, 26',
+    en:{
+      personality:"Your Mulank is 8, ruled by Saturn — the planet of discipline, karma and hard-earned success. You carry a serious, determined energy and a strong sense of justice and responsibility. Life often teaches you through struggle, and the lessons you learn the hard way become your greatest strength. You are patient, persistent and capable of enduring what others cannot, which eventually leads to significant, well-deserved achievements — often later in life rather than early. You have a natural authority that others respect, even if they find you intense.",
+      strengths:"You are disciplined, hardworking and exceptionally reliable — the person others turn to when something serious needs handling. You have strong organisational and executive ability, making you well-suited to leadership, finance, law or large-scale management.",
+      weaknesses:"You can be rigid, pessimistic and overly critical of yourself and others. Saturn's slow, karmic pace can make you feel that success takes longer than it should, breeding frustration or a sense of being unlucky. Cultivate patience — your rewards are typically delayed, not denied.",
+      parenting:"You are a responsible, no-nonsense parent who prepares your children for the real world. Balance discipline with visible warmth, so your children feel loved and not just corrected."
+    },
+    hi:{
+      personality:"आपका मूलांक 8 है, जिसका स्वामी शनि है — अनुशासन, कर्म और कड़ी मेहनत से अर्जित सफलता का ग्रह। आपमें एक गंभीर, दृढ़ ऊर्जा और न्याय व जिम्मेदारी की गहरी भावना होती है। जीवन अक्सर आपको संघर्ष के माध्यम से सिखाता है, और कठिन तरीके से सीखे गए सबक ही आपकी सबसे बड़ी ताकत बनते हैं। आप धैर्यवान, दृढ़ हैं और वह सहन कर सकते हैं जो दूसरे नहीं कर पाते, जो अंततः महत्वपूर्ण, योग्य उपलब्धियों की ओर ले जाता है — अक्सर जीवन में जल्दी के बजाय देर से। आपमें एक स्वाभाविक अधिकार है जिसका दूसरे सम्मान करते हैं, भले ही उन्हें आप तीव्र लगें।",
+      strengths:"आप अनुशासित, मेहनती और असाधारण रूप से भरोसेमंद हैं — जब कुछ गंभीर संभालना हो तो लोग आपके पास आते हैं। आपमें मजबूत संगठनात्मक और कार्यकारी क्षमता है, जो आपको नेतृत्व, वित्त, कानून या बड़े पैमाने के प्रबंधन के लिए उपयुक्त बनाती है।",
+      weaknesses:"आप कठोर, निराशावादी और खुद तथा दूसरों के प्रति अत्यधिक आलोचनात्मक हो सकते हैं। शनि की धीमी, कर्मगत गति आपको यह महसूस करा सकती है कि सफलता में जितना समय लगना चाहिए उससे अधिक लग रहा है, जिससे निराशा पैदा होती है। धैर्य विकसित करें — आपका फल आमतौर पर विलंबित होता है, अस्वीकृत नहीं।",
+      parenting:"आप एक जिम्मेदार, स्पष्टवादी माता-पिता हैं जो अपने बच्चों को वास्तविक दुनिया के लिए तैयार करते हैं। अनुशासन के साथ स्पष्ट स्नेह का संतुलन बनाएं, ताकि आपके बच्चे केवल सुधारे जाने के बजाय प्यार किए जाने का एहसास करें।"
+    }
+  },
+  9:{
+    dates:'9, 18, 27',
+    en:{
+      personality:"Your Mulank is 9, ruled by Mars — the planet of energy, courage and action. You are bold, passionate and driven by a strong sense of purpose, often with a humanitarian streak that pushes you to fight for causes bigger than yourself. You have natural leadership in high-pressure or competitive situations and a fierce independence that resists being controlled. Your energy is intense and can be inspiring or, when unchecked, combative. You feel things deeply and act on your convictions without hesitation.",
+      strengths:"You are courageous, energetic and generous, with a strong protective instinct for those you care about. You excel in fields requiring physical energy, competition, activism or crisis management, and you rarely back down from a challenge.",
+      weaknesses:"You can be short-tempered, impulsive and prone to conflict, especially when you feel an injustice has occurred. Your directness can come across as aggressive. Channel your Mars energy into structured action or physical outlets rather than letting frustration explode.",
+      parenting:"You are a protective, passionately involved parent who fights fiercely for your children's interests. Work on patience — not every situation calls for the intensity you naturally bring."
+    },
+    hi:{
+      personality:"आपका मूलांक 9 है, जिसका स्वामी मंगल है — ऊर्जा, साहस और क्रिया का ग्रह। आप साहसी, जोशीले और उद्देश्य की प्रबल भावना से प्रेरित हैं, अक्सर एक मानवतावादी झुकाव के साथ जो आपको खुद से बड़े उद्देश्यों के लिए लड़ने को प्रेरित करता है। दबाव या प्रतिस्पर्धी स्थितियों में आपमें स्वाभाविक नेतृत्व क्षमता है और एक तीव्र स्वतंत्रता है जो नियंत्रित होने का विरोध करती है। आपकी ऊर्जा तीव्र है और यह प्रेरणादायक हो सकती है या, यदि अनियंत्रित हो तो, टकरावपूर्ण। आप गहराई से महसूस करते हैं और बिना झिझक अपनी मान्यताओं पर कार्य करते हैं।",
+      strengths:"आप साहसी, ऊर्जावान और उदार हैं, अपने प्रियजनों के लिए एक मजबूत सुरक्षात्मक प्रवृत्ति रखते हैं। आप शारीरिक ऊर्जा, प्रतिस्पर्धा, सक्रियता या संकट-प्रबंधन वाले क्षेत्रों में उत्कृष्ट प्रदर्शन करते हैं, और शायद ही किसी चुनौती से पीछे हटते हैं।",
+      weaknesses:"आप जल्दी गुस्सा करने वाले, आवेगी और टकराव के प्रति प्रवण हो सकते हैं, खासकर जब आपको लगे कि अन्याय हुआ है। आपकी सीधी बात आक्रामक लग सकती है। अपनी मंगल-ऊर्जा को संरचित क्रिया या शारीरिक गतिविधियों में लगाएं बजाय इसके कि निराशा फूट पड़े।",
+      parenting:"आप एक सुरक्षात्मक, जोशीले माता-पिता हैं जो अपने बच्चों के हितों के लिए दृढ़ता से लड़ते हैं। धैर्य पर काम करें — हर स्थिति को उस तीव्रता की जरूरत नहीं होती जो आप स्वाभाविक रूप से लाते हैं।"
+    }
+  }});
+
+  // Plane text library — keyed by plane, then state (weak/normal/strong)
+  const PLANE_TEXT = {
+    mental:{
+      weak:{en:"Your Mental Plane (numbers 4-9-2) is weak, meaning the numbers of this row are missing or under-represented in your Lo Shu Grid. This can show up as scattered thinking, difficulty concentrating for long periods, or a tendency to change your mind frequently. You may have brilliant ideas but find it hard to organise them into a structured plan. This is not a lack of intelligence — it simply means your mental focus needs conscious strengthening through routine, journaling, reading and structured learning rather than relying purely on instinct.",
+        hi:"आपका मेंटल प्लेन (अंक 4-9-2) कमजोर है, यानी इस पंक्ति के अंक आपके लो शू ग्रिड में अनुपस्थित या कम हैं। इसका असर बिखरी हुई सोच, लंबे समय तक ध्यान केंद्रित करने में कठिनाई, या बार-बार मन बदलने की प्रवृत्ति के रूप में दिख सकता है। आपके पास शानदार विचार हो सकते हैं लेकिन उन्हें एक संरचित योजना में बदलना कठिन लगता है। यह बुद्धि की कमी नहीं है — बस इसका मतलब है कि आपके मानसिक फोकस को दिनचर्या, लेखन, पठन और संरचित सीखने के माध्यम से सचेत रूप से मजबूत करने की जरूरत है।"},
+      normal:{en:"Your Mental Plane (4-9-2) is moderately present. You have reasonably good thinking ability and can concentrate when the subject genuinely interests you, though your focus may waver on routine or uninspiring tasks. You benefit from working in short, focused bursts rather than long unbroken stretches, and from setting clear priorities before you begin a task.",
+        hi:"आपका मेंटल प्लेन (4-9-2) मध्यम रूप से मौजूद है। आपकी सोचने की क्षमता ठीक-ठाक अच्छी है और जब विषय वास्तव में दिलचस्प हो तो आप ध्यान केंद्रित कर सकते हैं, हालांकि नियमित या नीरस कार्यों पर आपका ध्यान डगमगा सकता है। लंबे निरंतर समय के बजाय छोटे, केंद्रित समय में काम करना आपके लिए फायदेमंद है।"},
+      strong:{en:"Your Mental Plane (4-9-2) is fully present and strong — a rare and valuable combination. You possess sharp intellect, excellent memory and the ability to grasp complex subjects quickly. You naturally analyse situations from multiple angles before forming an opinion, and you rarely forget details others overlook. This mental strength suits research, strategy, education, writing or any field demanding sustained, high-level thinking. Use this gift deliberately — a strong mind unused becomes restless and overly critical.",
+        hi:"आपका मेंटल प्लेन (4-9-2) पूरी तरह मौजूद और मजबूत है — यह एक दुर्लभ और मूल्यवान संयोजन है। आपमें तीक्ष्ण बुद्धि, उत्कृष्ट स्मरण शक्ति और जटिल विषयों को जल्दी समझने की क्षमता है। आप स्वाभाविक रूप से किसी राय पर पहुंचने से पहले स्थिति को कई कोणों से देखते हैं। यह मानसिक शक्ति शोध, रणनीति, शिक्षा, लेखन या किसी भी गहन सोच वाले क्षेत्र के लिए उपयुक्त है।"}
+    },
+    emotional:{
+      weak:{en:"Your Emotional Plane (3-5-7) is weak. You may find it difficult to express your feelings openly, and can come across as reserved or detached even when you care deeply. Emotional decisions may feel confusing or overwhelming, so you tend to lean on logic instead. Building emotional vocabulary — naming what you feel and sharing it with trusted people — will help you form deeper, more secure relationships over time.",
+        hi:"आपका इमोशनल प्लेन (3-5-7) कमजोर है। आपको अपनी भावनाएं खुलकर व्यक्त करना कठिन लग सकता है, और गहराई से परवाह करने के बावजूद आप संयमित या अलग-थलग लग सकते हैं। भावनात्मक निर्णय आपको उलझन भरे लग सकते हैं, इसलिए आप तर्क पर अधिक भरोसा करते हैं। भावनात्मक शब्दावली बनाना — जो महसूस करते हैं उसे नाम देना और विश्वसनीय लोगों के साथ साझा करना — समय के साथ गहरे, सुरक्षित रिश्ते बनाने में मदद करेगा।"},
+      normal:{en:"Your Emotional Plane (3-5-7) is moderately present. You experience a healthy emotional range and can generally express your feelings, though intense situations may still make you retreat inward for a while before you're ready to talk. This balance serves you well in most relationships and everyday interactions.",
+        hi:"आपका इमोशनल प्लेन (3-5-7) मध्यम रूप से मौजूद है। आप एक स्वस्थ भावनात्मक दायरा अनुभव करते हैं और सामान्यतः अपनी भावनाएं व्यक्त कर सकते हैं, हालांकि तीव्र परिस्थितियों में आप बात करने से पहले कुछ समय के लिए भीतर की ओर सिमट सकते हैं। यह संतुलन अधिकतर रिश्तों में आपके लिए अच्छा काम करता है।"},
+      strong:{en:"Your Emotional Plane (3-5-7) is fully present and strong. You are deeply empathetic, intuitive about others' feelings, and emotionally expressive — a natural counsellor and confidant. Your rich inner world fuels creativity and genuine connection with people. The caution here is emotional overwhelm — your sensitivity can absorb others' pain as your own, so protecting your own emotional boundaries is essential to avoid burnout.",
+        hi:"आपका इमोशनल प्लेन (3-5-7) पूरी तरह मौजूद और मजबूत है। आप गहराई से सहानुभूतिपूर्ण, दूसरों की भावनाओं के प्रति सहज ज्ञानी और भावनात्मक रूप से अभिव्यंजक हैं — एक स्वाभाविक सलाहकार और विश्वासपात्र। आपकी समृद्ध आंतरिक दुनिया रचनात्मकता और लोगों से सच्चे जुड़ाव को बढ़ावा देती है। यहां सावधानी यह है कि आपकी संवेदनशीलता दूसरों का दर्द अपना बना सकती है, इसलिए अपनी भावनात्मक सीमाएं बनाए रखना जरूरी है।"}
+    },
+    practical:{
+      weak:{en:"Your Practical Plane (8-1-6) is weak, suggesting that turning ideas into concrete material results may not come naturally. You may struggle with day-to-day organisation, financial discipline or following through on plans once the initial excitement fades. Building simple systems — budgets, checklists, reminders — compensates well for this and helps translate your good intentions into visible outcomes.",
+        hi:"आपका प्रैक्टिकल प्लेन (8-1-6) कमजोर है, जिसका अर्थ है कि विचारों को ठोस भौतिक परिणामों में बदलना स्वाभाविक रूप से नहीं आता। आपको दैनिक व्यवस्था, वित्तीय अनुशासन या शुरुआती उत्साह खत्म होने के बाद योजनाओं को पूरा करने में कठिनाई हो सकती है। सरल प्रणालियां — बजट, चेकलिस्ट, रिमाइंडर — बनाना इसकी भरपाई करता है।"},
+      normal:{en:"Your Practical Plane (8-1-6) is moderately present. You can manage day-to-day responsibilities reasonably well and generally follow through on commitments, though ambitious or long-term projects benefit from extra structure and outside accountability to stay on track.",
+        hi:"आपका प्रैक्टिकल प्लेन (8-1-6) मध्यम रूप से मौजूद है। आप दैनिक जिम्मेदारियों को ठीक-ठाक संभाल सकते हैं और आमतौर पर प्रतिबद्धताओं को पूरा करते हैं, हालांकि बड़ी या दीर्घकालिक परियोजनाओं में अतिरिक्त संरचना और बाहरी जवाबदेही से फायदा होगा।"},
+      strong:{en:"Your Practical Plane (8-1-6) is fully present and strong. You are grounded, organised and reliably able to convert plans into results — whether in business, finances or daily life. Material success and security come to you through steady, methodical effort rather than luck, and people trust you to get things done correctly and on time.",
+        hi:"आपका प्रैक्टिकल प्लेन (8-1-6) पूरी तरह मौजूद और मजबूत है। आप व्यावहारिक, व्यवस्थित और योजनाओं को परिणामों में बदलने में विश्वसनीय रूप से सक्षम हैं — चाहे व्यवसाय, वित्त या दैनिक जीवन में हो। भौतिक सफलता और सुरक्षा आपको भाग्य से नहीं बल्कि स्थिर, व्यवस्थित प्रयास से मिलती है।"}
+    },
+    thought:{
+      weak:{en:"Your Thought Plane (4-3-8) is weak. Long-term planning, budgeting and thinking several steps ahead may not be your strongest area — you may prefer acting first and adjusting later. This works well in fast-moving situations but can create instability in big financial or life decisions, where slowing down to plan properly will serve you well.",
+        hi:"आपका थॉट प्लेन (4-3-8) कमजोर है। दीर्घकालिक योजना, बजट बनाना और कई कदम आगे सोचना आपका सबसे मजबूत क्षेत्र नहीं हो सकता — आप पहले कार्य करना और बाद में समायोजित करना पसंद कर सकते हैं। बड़े वित्तीय या जीवन-निर्णयों में धीमे होकर उचित योजना बनाना आपके लिए फायदेमंद रहेगा।"},
+      normal:{en:"Your Thought Plane (4-3-8) is moderately present. You can plan reasonably well for medium-term goals, though very long-term or highly detailed planning may feel tedious. A simple planning routine — reviewed monthly — keeps you on track without overwhelming you.",
+        hi:"आपका थॉट प्लेन (4-3-8) मध्यम रूप से मौजूद है। आप मध्यम अवधि के लक्ष्यों के लिए ठीक-ठाक योजना बना सकते हैं, हालांकि बहुत लंबी अवधि या अत्यधिक विस्तृत योजना नीरस लग सकती है।"},
+      strong:{en:"Your Thought Plane (4-3-8) is fully present and strong. You are a natural strategist and planner, capable of thinking several steps ahead and structuring complex projects with clarity. This makes you well-suited for business planning, financial management or any role requiring foresight. The risk is over-planning to the point of delay — sometimes action matters more than a perfect plan.",
+        hi:"आपका थॉट प्लेन (4-3-8) पूरी तरह मौजूद और मजबूत है। आप एक स्वाभाविक रणनीतिकार और योजनाकार हैं, जो कई कदम आगे सोचने और जटिल परियोजनाओं को स्पष्टता से संरचित करने में सक्षम हैं। जोखिम यह है कि अत्यधिक योजना बनाने से देरी हो सकती है — कभी-कभी सही योजना से ज्यादा जरूरी है कार्य करना।"}
+    },
+    will:{
+      weak:{en:"Your Will Plane (9-5-1) is weak. Willpower and consistent determination may be an area of struggle — you can start strong but lose momentum when obstacles appear, seeking outside support to keep going. Building small daily disciplines and surrounding yourself with encouraging, motivated people will strengthen your resolve considerably over time.",
+        hi:"आपका विल प्लेन (9-5-1) कमजोर है। इच्छाशक्ति और निरंतर दृढ़ता संघर्ष का क्षेत्र हो सकती है — आप जोश से शुरू करते हैं लेकिन बाधाएं आने पर गति खो देते हैं। छोटे दैनिक अनुशासन बनाना और प्रेरक, उत्साहित लोगों के साथ रहना समय के साथ आपकी दृढ़ता को काफी मजबूत करेगा।"},
+      normal:{en:"Your Will Plane (9-5-1) is moderately present. You have reasonable determination and can push through most challenges, though very difficult or prolonged struggles may test your resolve. Having a clear 'why' behind your goals helps you sustain motivation for longer.",
+        hi:"आपका विल प्लेन (9-5-1) मध्यम रूप से मौजूद है। आपमें उचित दृढ़ता है और आप अधिकांश चुनौतियों से गुजर सकते हैं, हालांकि बहुत कठिन या लंबे संघर्ष आपकी दृढ़ता की परीक्षा ले सकते हैं।"},
+      strong:{en:"Your Will Plane (9-5-1) is fully present and strong — this is considered one of the most powerful combinations in numerology, giving you extraordinary willpower and resilience. You rarely give up, recover quickly from failure, and possess a warrior-like spirit that carries you through even the toughest periods to eventual success.",
+        hi:"आपका विल प्लेन (9-5-1) पूरी तरह मौजूद और मजबूत है — इसे अंक ज्योतिष में सबसे शक्तिशाली संयोजनों में से एक माना जाता है, जो आपको असाधारण इच्छाशक्ति और सहनशक्ति देता है। आप शायद ही कभी हार मानते हैं, असफलता से जल्दी उबरते हैं, और एक योद्धा जैसी आत्मा रखते हैं जो आपको सबसे कठिन दौर से भी सफलता तक ले जाती है।"}
+    },
+    action:{
+      weak:{en:"Your Action Plane (2-7-6) is weak. Turning decisions into physical action may take longer than you'd like — you may deliberate, plan, and think, but find that actually starting is the hardest part. Physical activity, sport or simply setting small, immediate action steps (rather than big overwhelming goals) will help build this muscle.",
+        hi:"आपका एक्शन प्लेन (2-7-6) कमजोर है। निर्णयों को शारीरिक क्रिया में बदलने में आपको उम्मीद से अधिक समय लग सकता है — आप विचार करते हैं, योजना बनाते हैं, लेकिन वास्तव में शुरुआत करना ही सबसे कठिन हिस्सा लगता है। शारीरिक गतिविधि, खेल या छोटे, तत्काल कदम तय करना इस क्षमता को मजबूत करने में मदद करेगा।"},
+      normal:{en:"Your Action Plane (2-7-6) is moderately present. You act on your decisions reasonably well once you're clear on the plan, though you may occasionally hesitate before big or risky steps. Breaking large goals into smaller actionable pieces keeps your momentum steady.",
+        hi:"आपका एक्शन प्लेन (2-7-6) मध्यम रूप से मौजूद है। योजना स्पष्ट होने के बाद आप अपने निर्णयों पर ठीक-ठाक कार्य करते हैं, हालांकि बड़े या जोखिम भरे कदमों से पहले आप कभी-कभी झिझक सकते हैं।"},
+      strong:{en:"Your Action Plane (2-7-6) is fully present and strong. You are energetic, decisive and quick to act, rarely letting an opportunity pass by. You prefer doing over merely planning, and your fast execution often puts you ahead of more hesitant competitors. Watch for impulsiveness — pausing briefly before major decisions prevents avoidable regrets.",
+        hi:"आपका एक्शन प्लेन (2-7-6) पूरी तरह मौजूद और मजबूत है। आप ऊर्जावान, निर्णायक और तेजी से कार्य करने वाले हैं, शायद ही किसी अवसर को हाथ से जाने देते हैं। आप केवल योजना बनाने के बजाय करना पसंद करते हैं, और आपका तेज क्रियान्वयन अक्सर आपको झिझकने वाले प्रतिस्पर्धियों से आगे रखता है। आवेगशीलता से सावधान रहें।"}
+    }
+  };
+
+  const PLANET_KEYWORD = {
+    1:{en:'leadership, independence and self-driven ambition', hi:'नेतृत्व, स्वतंत्रता और आत्म-प्रेरित महत्वाकांक्षा'},
+    2:{en:'intuition, emotional sensitivity and diplomacy', hi:'अंतर्ज्ञान, भावनात्मक संवेदनशीलता और कूटनीति'},
+    3:{en:'wisdom, creativity and expansive optimism', hi:'बुद्धि, रचनात्मकता और व्यापक आशावाद'},
+    4:{en:'unconventional thinking, discipline and sudden transformation', hi:'अपरंपरागत सोच, अनुशासन और अचानक परिवर्तन'},
+    5:{en:'communication, versatility and love of freedom', hi:'संचार, बहुमुखी प्रतिभा और स्वतंत्रता का प्रेम'},
+    6:{en:'harmony, affection and an appreciation for beauty', hi:'सामंजस्य, स्नेह और सौंदर्य की सराहना'},
+    7:{en:'introspection, spirituality and analytical depth', hi:'आत्मनिरीक्षण, आध्यात्मिकता और विश्लेषणात्मक गहराई'},
+    8:{en:'discipline, patience and karmic, hard-earned success', hi:'अनुशासन, धैर्य और कर्मगत, कड़ी मेहनत से अर्जित सफलता'},
+    9:{en:'courage, energy and a humanitarian drive', hi:'साहस, ऊर्जा और मानवतावादी प्रेरणा'}
+  };
+
+  function planeState(freq, nums){
+    const c = nums.filter(n=>freq[n]>0).length;
+    if(c===3) return 'strong';
+    if(c===0) return 'weak';
+    return 'normal';
+  }
+
+  function buildCombinationText(mulank, bhagyank, lang){
+    const mp = PLANET_NAME[mulank][lang], bp = PLANET_NAME[bhagyank][lang];
+    const mk = PLANET_KEYWORD[mulank][lang], bk = PLANET_KEYWORD[bhagyank][lang];
+    if(lang==='hi'){
+      if(mulank===bhagyank){
+        return `आपका मूलांक और भाग्यांक दोनों ${mulank} हैं, यानी ${mp} की ऊर्जा आपके व्यक्तित्व और आपकी नियति दोनों में दोहरी हो जाती है। इसका मतलब है कि ${mk} जैसे गुण आपके स्वभाव में बहुत गहराई तक बसे हैं — यह आपकी सबसे बड़ी ताकत बन सकते हैं यदि आप इन्हें संतुलित रखें, लेकिन अत्यधिक होने पर यही एकतरफा भी बन सकते हैं। अपने जीवन में जान-बूझकर विविधता और दूसरे दृष्टिकोणों को शामिल करना आपके लिए विशेष रूप से महत्वपूर्ण रहेगा।`;
+      }
+      return `आपका मूलांक ${mulank} है (स्वामी ${mp}) और भाग्यांक ${bhagyank} है (स्वामी ${bp})। मूलांक ${mp} आपके रोज़मर्रा के स्वभाव — ${mk} — को दर्शाता है, जबकि भाग्यांक ${bp} आपके जीवन के व्यापक उद्देश्य और नियति को आकार देता है, जिसमें ${bk} जैसे गुण प्रमुख भूमिका निभाते हैं। जब ये दोनों ऊर्जाएं एक साथ काम करती हैं, तो आपका व्यक्तित्व और आपकी नियति एक-दूसरे को संतुलित और सशक्त बनाते हैं। अपने ${mp} स्वभाव को अपने ${bp}-चालित जीवन-लक्ष्य के साथ जोड़कर काम करना आपकी सफलता की कुंजी है।`;
+    }
+    if(mulank===bhagyank){
+      return `Both your Mulank and Bhagyank are ${mulank}, meaning the energy of ${mp} is doubled across both your everyday personality and your life's larger destiny. Traits such as ${mk} run deep in your character — this can become your greatest strength when kept in balance, but may turn one-dimensional if it dominates unchecked. Deliberately bringing variety and other perspectives into your life will serve you especially well.`;
+    }
+    return `Your Mulank is ${mulank} (ruled by ${mp}) and your Bhagyank is ${bhagyank} (ruled by ${bp}). Mulank ${mp} shapes your day-to-day personality — ${mk} — while Bhagyank ${bp} shapes your broader life purpose and destiny, where qualities like ${bk} play a leading role. When these two energies work together, your personality and your destiny reinforce rather than fight each other. Aligning your ${mp}-driven nature with your ${bp}-driven life goals is the key to your success.`;
+  }
+
+  document.getElementById('calcBtn').addEventListener('click', ()=>{
+    const fullNameRaw=document.getElementById('fullName').value.trim();
+    const dobStr=document.getElementById('dob').value;
+    const errEl=document.getElementById('errorMsg');
+
+    if(!fullNameRaw || !dobStr){
+      errEl.style.display='block';
+      return;
+    }
+    errEl.style.display='none';
+
+    // ---- Parse Full Name into First / Middle / Last ----
+    const nameParts = fullNameRaw.split(/\s+/).filter(Boolean);
+    const first = nameParts[0] || '';
+    const last = nameParts.length>1 ? nameParts[nameParts.length-1] : '';
+    const middle = nameParts.length>2 ? nameParts.slice(1,-1).join(' ') : '';
+
+    const [yyyy,mm,dd]=dobStr.split('-').map(Number);
+
+    // ---- Summary ----
+    const fullNameParts=[first,middle,last].filter(Boolean);
+    document.getElementById('sumName').textContent=fullNameParts.join(' ');
+    const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+    document.getElementById('sumDob').textContent=`${dd} ${MONTHS[mm-1]} ${yyyy}`;
+    document.getElementById('sumGender').textContent = gender==='male' ? 'Male' : 'Female';
+    const today=new Date();
+    document.getElementById('sumDate').textContent=`${today.getDate()} ${MONTHS[today.getMonth()]} ${today.getFullYear()}`;
+
+    // ---- Name numerology ----
+    const fb=nameBreakdown(first), mb=nameBreakdown(middle), lb=nameBreakdown(last);
+    const nameBlocksEl=document.getElementById('nameBlocks');
+    nameBlocksEl.innerHTML='';
+    [['First Name',fb],['Middle Name',mb],['Last Name',lb]].forEach(([label,b])=>{
+      if(b.letters.length===0 && label!=='First Name') return;
+      const block=document.createElement('div');
+      block.className='name-block';
+      const lettersHtml=b.letters.map((l,i)=>`<div class="letter-box"><div class="l">${l}</div><div class="n">${b.numbers[i]}</div></div>`).join('');
+      const r=reduceSteps(b.sum);
+      const reducedHtml = r.steps.length
+        ? `<span class="reduced-pill">${b.sum} (${r.steps.join(' → ')}) → ${r.final}</span>`
+        : '';
+      block.innerHTML=`<h3>${label} <span class="pill-group"><span class="sum-pill">Sum: ${b.sum}</span>${reducedHtml}</span></h3><div class="letters-row">${lettersHtml || '<span style="color:#a99; font-size:14px;">— khaali —</span>'}</div>`;
+      nameBlocksEl.appendChild(block);
+    });
+
+    const totalSum=fb.sum+mb.sum+lb.sum;
+    const totalR=reduceSteps(totalSum);
+    document.getElementById('destinyNum').textContent=totalR.final;
+    document.getElementById('destinySteps').textContent =
+      `${fb.sum} + ${mb.sum} + ${lb.sum} = ${totalSum}` + (totalR.steps.length? '  →  '+totalR.steps.join('  →  ') : '');
+
+    // ---- Driver ----
+    const driverR=reduceSteps(dd);
+    document.getElementById('driverVal').textContent=driverR.final;
+    document.getElementById('driverSteps').textContent = driverR.steps.length? `Day ${dd} → ${driverR.steps.join(' → ')}` : `Day ${dd} (already single digit)`;
+
+    // ---- Conductor ----
+    const allDigits=`${String(dd).padStart(2,'0')}${String(mm).padStart(2,'0')}${yyyy}`.split('').map(Number);
+    const conductorSum=allDigits.reduce((a,b)=>a+b,0);
+    const conductorR=reduceSteps(conductorSum);
+    document.getElementById('conductorVal').textContent=conductorR.final;
+    document.getElementById('conductorSteps').textContent = `${allDigits.join('+')}=${conductorSum}` + (conductorR.steps.length? ' → '+conductorR.steps.join(' → ') : '');
+
+    // ---- Kua ----
+    const yearDigits=String(yyyy).split('').map(Number);
+    const yearSum=yearDigits.reduce((a,b)=>a+b,0);
+    const yearR=reduceSteps(yearSum);
+    let kuaRaw = gender==='male' ? (11-yearR.final) : (4+yearR.final);
+    const kuaR2 = reduceSteps(kuaRaw);
+    let kuaFinal = kuaR2.final;
+    document.getElementById('kuaVal').textContent=kuaFinal;
+    let kuaStepsTxt = `Year ${yyyy} digits sum = ${yearSum}` + (yearR.steps.length? ' → '+yearR.steps.join(' → '):'');
+    kuaStepsTxt += gender==='male' ? ` → 11−${yearR.final}=${kuaRaw}` : ` → 4+${yearR.final}=${kuaRaw}`;
+    if(kuaR2.steps.length) kuaStepsTxt += ' → '+kuaR2.steps.join(' → ');
+    document.getElementById('kuaSteps').textContent=kuaStepsTxt;
+
+    // ---- Lo Shu Grid digits ----
+    const gridDigits=[...allDigits, driverR.final, conductorR.final, kuaFinal].filter(d=>d!==0);
+    const freq={};
+    for(let i=1;i<=9;i++) freq[i]=0;
+    gridDigits.forEach(d=>{ if(freq[d]!==undefined) freq[d]++; });
+
+    for(let num=1; num<=9; num++){
+      const cell=document.getElementById('cell-'+num);
+      const count=freq[num];
+      const digitsEl=cell.querySelector('.digits');
+      if(count>0){
+        digitsEl.textContent=String(num).repeat(count);
+        cell.classList.remove('empty');
+      } else {
+        digitsEl.textContent='—';
+        cell.classList.add('empty');
+      }
+    }
+
+    // missing numbers
+    const missing=[];
+    for(let i=1;i<=9;i++) if(freq[i]===0) missing.push(i);
+    const missingEl=document.getElementById('missingPills');
+    missingEl.innerHTML = missing.length
+      ? missing.map(m=>`<span class="missing-pill">${m}</span>`).join('')
+      : '<span class="no-missing">Koi number missing nahi hai — grid poora bhara hua hai.</span>';
+
+    // arrows / planes
+    const arrowListEl=document.getElementById('arrowList');
+    arrowListEl.innerHTML='';
+    const svg=document.getElementById('arrowSvg');
+    svg.innerHTML='';
+    PLANES.forEach(plane=>{
+      const presentCount=plane.nums.filter(n=>freq[n]>0).length;
+      let status='partial', badgeClass='partial', badgeText='Partial';
+      if(presentCount===3){ status='present'; badgeClass='present'; badgeText='Plane Formed'; }
+      else if(presentCount===0){ status='missing'; badgeClass='missing'; badgeText='Missing Arrow'; }
+
+      const item=document.createElement('div');
+      item.className='arrow-item';
+      item.innerHTML=`<div><div class="a-name">${plane.name}</div><div class="a-nums">${plane.nums.join('-')}</div></div><span class="badge ${badgeClass}">${badgeText}</span>`;
+      arrowListEl.appendChild(item);
+
+      if(presentCount===3){
+        const [x1,y1]=CENTERS[plane.nums[0]];
+        const [x2,y2]=CENTERS[plane.nums[2]];
+        const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+        line.setAttribute('x1',x1); line.setAttribute('y1',y1);
+        line.setAttribute('x2',x2); line.setAttribute('y2',y2);
+        line.setAttribute('stroke','#c99a3a');
+        line.setAttribute('stroke-width','2.5');
+        line.setAttribute('opacity','0.85');
+        svg.appendChild(line);
+      }
+    });
+
+    // ---- Custom Number Check (optional, multiple) ----
+    const customCard = document.getElementById('customNumberCard');
+    const customListEl = document.getElementById('customNumberList');
+    const numItems = [...document.querySelectorAll('.numItem')].map(inp=>inp.value.replace(/[^0-9]/g,'')).filter(Boolean);
+    if(numItems.length){
+      customListEl.innerHTML = numItems.map((digits,i)=>{
+        const sum = digits.split('').reduce((a,b)=>a+Number(b),0);
+        const r = reduceSteps(sum);
+        const stepsTxt = r.steps.length ? `${sum} → ${r.steps.join(' → ')}` : `Total already single digit hai.`;
+        return `<div style="background:var(--paper-2); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span style="font-family:'Space Mono',monospace; font-size:17px; font-weight:700; color:var(--maroon);">Number ${i+1}: ${digits}</span>
+            <span class="reduced-pill">Total ${sum} → ${r.final}</span>
+          </div>
+          <div style="font-size:12.5px; color:var(--ink-soft); margin-top:8px; font-family:'Space Mono',monospace;">${stepsTxt}</div>
+        </div>`;
+      }).join('');
+      customCard.style.display='block';
+    } else {
+      customListEl.innerHTML='';
+      customCard.style.display='none';
+    }
+
+    // ---- Personal Year Forecast ----
+    pyDD = dd; pyMM = mm; pyRange = 'upcoming';
+    document.querySelectorAll('.gender-btn[data-pyrange]').forEach(b=>b.classList.toggle('active', b.dataset.pyrange==='upcoming'));
+    renderPyStrip();
+
+    document.getElementById('results').style.display='block';
+    document.getElementById('results').scrollIntoView({behavior:'smooth', block:'start'});
+
+    // ---- Save state for the full report generator ----
+    lastReport = {
+      fullName: fullNameParts.join(' '), first, middle, last,
+      dd, mm, yyyy, gender,
+      mulank: driverR.final, bhagyank: conductorR.final, kua: kuaFinal,
+      nameTotal: totalSum, nameDestiny: totalR.final,
+      fb, mb, lb, freq
+    };
+  });
+
+  // ---------- PDF download ----------
+  document.getElementById('pdfBtn').addEventListener('click', async ()=>{
+    const btn=document.getElementById('pdfBtn');
+    const resultsEl=document.getElementById('results');
+    if(resultsEl.style.display==='none' || !resultsEl.style.display){
+      alert('Pehle apni details bharein aur "Generate Chart" dabayein.');
+      return;
+    }
+    const originalText=btn.textContent;
+    btn.disabled=true;
+    btn.textContent='Generating PDF...';
+
+    try{
+      const canvas=await html2canvas(resultsEl, {
+        scale:2,
+        backgroundColor:'#1c1230',
+        useCORS:true
+      });
+      const imgData=canvas.toDataURL('image/png');
+      const { jsPDF }=window.jspdf;
+      const pdf=new jsPDF('p','mm','a4');
+      const pageWidth=pdf.internal.pageSize.getWidth();
+      const pageHeight=pdf.internal.pageSize.getHeight();
+      const imgWidth=pageWidth;
+      const imgHeight=canvas.height*imgWidth/canvas.width;
+
+      let heightLeft=imgHeight;
+      let position=0;
+
+      pdf.addImage(imgData,'PNG',0,position,imgWidth,imgHeight);
+      heightLeft-=pageHeight;
+
+      while(heightLeft>0){
+        position=heightLeft-imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData,'PNG',0,position,imgWidth,imgHeight);
+        heightLeft-=pageHeight;
+      }
+
+      const nameForFile=(document.getElementById('sumName').textContent||'Numerology-Report').trim().replace(/\s+/g,'_');
+      pdf.save(`${nameForFile}_Numerology_Report.pdf`);
+    }catch(err){
+      alert('PDF banane mein error aayi. Kripya dobara try karein.');
+      console.error(err);
+    }finally{
+      btn.disabled=false;
+      btn.textContent=originalText;
+    }
+  });
+
+  // ==================================================================
+  // COMPLETE NUMEROLOGY REPORT — full multi-page PDF (text based)
+  // ==================================================================
+  const L = { // UI labels bilingual
+    hi:{ title:'लाइफ पाथ रिपोर्ट', disclaimerTitle:'अस्वीकरण',
+      disclaimer:'यह अंक ज्योतिष रिपोर्ट केवल जानकारी और मार्गदर्शन के उद्देश्य से तैयार की गई है। इसमें दिए गए विश्लेषण पारंपरिक अंक ज्योतिषीय (न्यूमेरोलॉजी) सिद्धांतों पर आधारित हैं और इन्हें वित्तीय, चिकित्सीय, कानूनी या मनोवैज्ञानिक क्षेत्र में पेशेवर सलाह नहीं माना जाना चाहिए। परिणाम व्यक्ति-व्यक्ति पर निर्भर कर सकते हैं। इसे आत्मविश्लेषण के एक साधन के रूप में उपयोग करें और महत्वपूर्ण जीवन-निर्णयों के लिए योग्य विशेषज्ञों से परामर्श करें।',
+      toc:'विषय-सूची', birthChart:'जन्म चार्ट', personality:'व्यक्तित्व के विशेष गुण', strengths:'खूबियाँ', weaknesses:'कमजोरियाँ',
+      parenting:'माता-पिता के रूप में आप कैसे होंगे?', combo:'मूलांक-भाग्यांक संयोजन', planes:'जन्मतिथि में मौजूद योगों (प्लेन) का प्रभाव',
+      signature:'सही हस्ताक्षर करने का तरीका', luckyNum:'शुभ, अशुभ और सामान्य अंक', luckyColor:'शुभ और अशुभ रंग',
+      businessCard:'बिज़नेस कार्ड बनाने का सही तरीका', relationship:'रिश्तों का क्षेत्र', thankyou:'धन्यवाद!',
+      mulankLabel:'मूलांक', bhagyankLabel:'भाग्यांक', kuaLabel:'कुआ अंक', dobLabel:'जन्म तिथि', nameLabel:'नाम', genderLabel:'लिंग',
+      male:'पुरुष', female:'महिला', page:'पृष्ठ', lucky:'शुभ अंक', unlucky:'अशुभ अंक', neutral:'सामान्य अंक',
+      luckyDates:'शुभ तिथियां', unluckyDates:'अशुभ तिथियां', luckyColorL:'शुभ रंग', unluckyColorL:'अशुभ रंग',
+      weak:'कमजोर', normal:'सामान्य', strong:'उत्तम', personalYear:'पर्सनल ईयर पूर्वानुमान (अगले 10 वर्ष)',
+      pyIntro:'आपकी जन्म-तिथि (DD/MM) और हर वर्ष के अंकों से उस वर्ष का पर्सनल ईयर निकाला जाता है।'
+    },
+    en:{ title:'Life Path Report', disclaimerTitle:'Disclaimer',
+      disclaimer:'This numerology report is prepared purely for informational and guidance purposes. The analysis is based on traditional numerology principles and should not be treated as professional financial, medical, legal or psychological advice. Results can vary from person to person. Use this as a tool for self-reflection, and consult qualified experts for major life decisions.',
+      toc:'Table of Contents', birthChart:'Birth Chart', personality:'Your Personality Traits', strengths:'Your Strengths', weaknesses:'Your Weaknesses',
+      parenting:'How You Will Be As a Parent', combo:'Mulank-Bhagyank Combination', planes:'Influence of the Planes in Your Birth Date',
+      signature:'How to Do the Correct Signature', luckyNum:'Lucky, Unlucky and Neutral Numbers', luckyColor:'Lucky and Unlucky Colours',
+      businessCard:'Correct Way to Design a Business Card', relationship:'Relationship Area', thankyou:'Thank You!',
+      mulankLabel:'Mulank', bhagyankLabel:'Bhagyank', kuaLabel:'Kua Number', dobLabel:'Date of Birth', nameLabel:'Name', genderLabel:'Gender',
+      male:'Male', female:'Female', page:'Page', lucky:'Lucky Numbers', unlucky:'Unlucky Numbers', neutral:'Neutral Numbers',
+      luckyDates:'Lucky Dates', unluckyDates:'Unlucky Dates', luckyColorL:'Lucky Colours', unluckyColorL:'Colours to Avoid',
+      weak:'Weak', normal:'Normal', strong:'Excellent', personalYear:'Personal Year Forecast (Next 10 Years)',
+      pyIntro:'Your Date of Birth (DD/MM) combined with the digits of each year gives that year Personal Year number.'
+    }
+  };
+
+  const PLANE_ORDER = [
+    {key:'mental', nums:[4,9,2]}, {key:'emotional', nums:[3,5,7]}, {key:'practical', nums:[8,1,6]},
+    {key:'thought', nums:[4,3,8]}, {key:'will', nums:[9,5,1]}, {key:'action', nums:[2,7,6]}
+  ];
+
+  // ---------- Report password (pattern: YYYY + first 4 CAPITAL letters of name + Driver + Conductor + Kua) ----------
+  function computeExpectedPassword(R){
+    const lettersOnly = R.fullName.replace(/[^A-Za-z]/g,'').toUpperCase();
+    const first4 = (lettersOnly + 'XXXX').slice(0,4);
+    return `${R.yyyy}${first4}${R.mulank}${R.bhagyank}${R.kua}`;
+  }
+
+  function showPasswordModal(expected){
+    return new Promise(resolve=>{
+      const overlay=document.getElementById('pwModal');
+      const input=document.getElementById('pwInput');
+      const err=document.getElementById('pwError');
+      const confirmBtn=document.getElementById('pwConfirmBtn');
+      const cancelBtn=document.getElementById('pwCancelBtn');
+      input.value=''; err.style.display='none';
+      overlay.style.display='flex';
+      setTimeout(()=>input.focus(), 50);
+
+      function cleanup(result){
+        overlay.style.display='none';
+        confirmBtn.removeEventListener('click', onConfirm);
+        cancelBtn.removeEventListener('click', onCancel);
+        input.removeEventListener('keydown', onKey);
+        resolve(result);
+      }
+      function onConfirm(){
+        const val = input.value.trim().toUpperCase();
+        if(val === expected.toUpperCase()){
+          cleanup(input.value.trim());
+        } else {
+          err.style.display='block';
+        }
+      }
+      function onCancel(){ cleanup(null); }
+      function onKey(e){ if(e.key==='Enter') onConfirm(); }
+      confirmBtn.addEventListener('click', onConfirm);
+      cancelBtn.addEventListener('click', onCancel);
+      input.addEventListener('keydown', onKey);
+    });
+  }
+
+  document.getElementById('fullReportBtn').addEventListener('click', async ()=>{
+    const btn = document.getElementById('fullReportBtn');
+    if(!lastReport){
+      alert('Pehle apni details bharein aur "Generate Chart" dabayein.');
+      return;
+    }
+
+    const expectedPwd = computeExpectedPassword(lastReport);
+    const confirmedPwd = await showPasswordModal(expectedPwd);
+    if(!confirmedPwd){ return; }
+
+    btn.disabled = true;
+    const originalText = btn.textContent;
+    btn.textContent = 'Generating Report...';
+
+    try{
+      const t = L[reportLang];
+      const R = lastReport;
+      const freq = R.freq;
+      const layout = [[4,9,2],[3,5,7],[8,1,6]];
+
+      function gridHTML(fr){
+        let html = '<div class="loshu-frame" style="margin:14px auto;"><div class="loshu-grid">';
+        layout.forEach(row=>{
+          row.forEach(num=>{
+            const count = fr[num]||0;
+            const val = count>0 ? String(num).repeat(count) : '—';
+            html += `<div class="cell ${count>0?'':'empty'}"><span class="base-num">${num}</span><span class="digits">${val}</span></div>`;
+          });
+        });
+        html += '</div></div>';
+        return html;
+      }
+
+      function letterBoxesHTML(b){
+        if(!b.letters.length) return '<span style="color:#a99;font-size:13px;">—</span>';
+        return b.letters.map((l,i)=>`<div class="letter-box"><div class="l">${l}</div><div class="n">${b.numbers[i]}</div></div>`).join('');
+      }
+
+      const dobDisplay = `${String(R.dd).padStart(2,'0')}-${String(R.mm).padStart(2,'0')}-${R.yyyy}`;
+      const mp = MULANK_PROFILES[R.mulank][reportLang];
+      const lt = LUCKY_TABLE[R.mulank];
+      const neutral = [1,2,3,4,5,6,7,8,9].filter(n=>!lt.friendly.includes(n) && !lt.unfriendly.includes(n));
+      const luckyDates = lt.friendly.map(n=>datesForDigit(n)).flat().sort((a,b)=>a-b);
+      const unluckyDates = lt.unfriendly.map(n=>datesForDigit(n)).flat().sort((a,b)=>a-b);
+      const myColors = COLOR_TABLE[R.mulank][reportLang];
+      const avoidColors = [...new Set(lt.unfriendly.map(n=>COLOR_TABLE[n][reportLang][0]))];
+      const relScore = Math.min(6, (freq[6]||0) + (freq[5]||0));
+
+      const planesHTML = PLANE_ORDER.map(p=>{
+        const state = planeState(freq, p.nums);
+        const label = reportLang==='hi'
+          ? {mental:'मेंटल प्लेन',emotional:'इमोशनल प्लेन',practical:'प्रैक्टिकल प्लेन',thought:'थॉट प्लेन',will:'विल प्लेन',action:'एक्शन प्लेन'}[p.key]
+          : {mental:'Mental Plane',emotional:'Emotional Plane',practical:'Practical Plane',thought:'Thought Plane',will:'Will Plane',action:'Action Plane'}[p.key];
+        return `<div class="name-block">
+          <h3 style="text-transform:none;">${label} (${p.nums.join('-')}) <span class="sum-pill">${t[state]}</span></h3>
+          <p style="font-size:13.5px; line-height:1.6; color:var(--ink); margin:4px 0 0;">${PLANE_TEXT[p.key][state][reportLang]}</p>
+        </div>`;
+      }).join('');
+
+      const signatureItems = reportLang==='hi' ? [
+        'कोई रिक्त स्थान नहीं: आपके नाम के किसी भी अक्षर के बीच खाली जगह नहीं होनी चाहिए।',
+        'हस्ताक्षर ऊपर की ओर बढ़ते क्रम में होना चाहिए — यह दर्शाता है कि आपका नाम नई ऊंचाइयों को छू रहा है।',
+        'हस्ताक्षर के नीचे एक सीधी रेखा होनी चाहिए, जो नाम के किसी अक्षर को न काटे — यह समर्थन (सपोर्ट) का प्रतीक है।',
+        'रेखा के नीचे दो बिंदु (डॉट्स) बनाएं — ये अतिरिक्त समर्थन और अधिकार (अथॉरिटी) के प्रतीक हैं।'
+      ] : [
+        'No blank space: there should be no empty gap between letters of your name in the signature.',
+        'The signature should go in an ascending direction — this shows your name reaching new heights.',
+        'There should be one straight line under the signature that does not cut through any letter — a symbol of support.',
+        'Add two dots below that line — these represent additional support and authority.'
+      ];
+      const cardItems = reportLang==='hi' ? [
+        'कंपनी का लोगो कार्ड के मध्य-दक्षिण (South) भाग में होना चाहिए।',
+        'आपका नाम और पद दाएँ कोने (SW ब्लॉक) में होना चाहिए।',
+        'कंपनी का नाम इटैलिक्स या रनिंग फॉन्ट में, कार्ड के मध्य भाग में रखा जा सकता है।',
+        'पता व अन्य विवरण उत्तर-पूर्व (NE) से उत्तर-पश्चिम (NW) भाग में होने चाहिए।',
+        'रंगों का चयन आपके मूलांक-भाग्यांक संयोजन के अनुसार किया जा सकता है।'
+      ] : [
+        'Your company logo should sit in the South (centre) block of the card.',
+        'Your name and designation should be placed in the South-West (SW) corner.',
+        'The company name can be in italics or a running font, placed in the middle (East-West) band.',
+        'Your address and other details should go in the North-East (NE) to North-West (NW) band.',
+        'Colour choice can be based on your Mulank-Bhagyank combination.'
+      ];
+
+      const relText = reportLang==='hi'
+        ? 'अंक ज्योतिष में शुक्र (अंक 6) और बुध (अंक 5) की ग्रिड में उपस्थिति रिश्तों — जीवनसाथी, परिवार, मित्र और सामाजिक जुड़ाव — के क्षेत्र को प्रभावित करती है। शुक्र मुख्य रूप से इस क्षेत्र के लिए उत्तरदायी होता है; यदि शुक्र अनुपस्थित हो तो बुध भी इसे संतुलित कर सकता है।'
+        : 'In numerology, the presence of Venus (number 6) and Mercury (number 5) in your grid influences the relationship area — spouse, family, friends and social connections. Venus is primarily responsible for this area; if Venus is absent, Mercury can also help balance it.';
+
+      const TOC_ITEMS = reportLang==='hi'
+        ? ['जन्म चार्ट', t.personalYear, t.personality, t.combo, t.planes, t.signature, t.luckyNum, t.luckyColor, t.businessCard, t.relationship]
+        : ['Birth Chart', t.personalYear, t.personality, t.combo, t.planes, t.signature, t.luckyNum, t.luckyColor, t.businessCard, t.relationship];
+
+      const CW = 800;
+      const PAGE_PX = Math.round(CW * (297/210));
+      const wrap = (inner, extra) => `<div style="width:${CW}px; background:#1c1230; font-family:'Jost',sans-serif; box-sizing:border-box; ${extra||''}">${inner}</div>`;
+
+      const sections = [
+        wrap(`
+          <div style="min-height:${PAGE_PX}px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:40px; box-sizing:border-box;">
+            <div style="width:110px;height:70px;border:2px solid #c99a3a;border-bottom:none;border-radius:60px 60px 0 0;margin-bottom:20px;"></div>
+            <h1 style="font-family:'Cormorant Garamond',serif; color:#e6bc5c; font-size:46px; margin:0 0 14px;">${t.title}</h1>
+            <div style="width:70px;height:2px;background:#c99a3a;margin:10px 0 26px;"></div>
+            <div style="color:#f1e2c2; font-size:22px; font-family:'Jost',sans-serif;">${R.fullName}</div>
+            <div style="color:#cbb894; font-size:14px; margin-top:6px;">${dobDisplay}</div>
+          </div>`),
+
+        wrap(`
+          <div style="padding:60px 50px; box-sizing:border-box;">
+            <div class="card">
+              <h2>${t.disclaimerTitle}</h2>
+              <p style="font-size:13.5px; line-height:1.7; color:var(--ink);">${t.disclaimer}</p>
+            </div>
+          </div>`),
+
+        wrap(`
+          <div style="padding:60px 50px; box-sizing:border-box;">
+            <div class="card">
+              <h2>${t.toc}</h2>
+              <ol style="font-size:14.5px; line-height:2.3; color:var(--ink); padding-left:22px;">
+                ${TOC_ITEMS.map(item=>`<li>${item}</li>`).join('')}
+              </ol>
+            </div>
+          </div>`),
+
+        wrap(`
+          <div style="padding:40px 50px; box-sizing:border-box;">
+            <div class="card">
+              <h2>${t.birthChart}</h2>
+              <p style="font-size:20px; font-family:'Cormorant Garamond',serif; font-weight:700; color:var(--maroon); margin:0 0 4px;">${R.fullName}</p>
+              <p style="font-size:12.5px; color:var(--ink-soft); margin:0 0 14px;">${t.dobLabel}: ${dobDisplay} &nbsp;|&nbsp; ${t.genderLabel}: ${R.gender==='male'?t.male:t.female}</p>
+              <div class="trio">
+                <div class="trio-item"><div class="name">${t.mulankLabel}</div><div class="val">${R.mulank}</div></div>
+                <div class="trio-item"><div class="name">${t.bhagyankLabel}</div><div class="val">${R.bhagyank}</div></div>
+                <div class="trio-item"><div class="name">${t.kuaLabel}</div><div class="val">${R.kua}</div></div>
+              </div>
+              ${gridHTML(freq)}
+            </div>
+          </div>`),
+
+        wrap(`
+          <div style="padding:20px 50px 40px; box-sizing:border-box;">
+            <div class="card">
+              <h2>${t.personalYear}</h2>
+              <p style="font-size:13px; color:var(--ink-soft); margin:0 0 16px;">${t.pyIntro}</p>
+              <div style="display:flex; flex-wrap:wrap; gap:12px;">
+                ${(()=>{
+                  const curY = new Date().getFullYear();
+                  const arr=[]; for(let k=0;k<10;k++) arr.push(computePersonalYear(R.dd, R.mm, curY+k));
+                  return arr.map((entry,idx)=>{
+                    const meaning = PERSONAL_YEAR_MEANING[entry.final][reportLang];
+                    const isCur = idx===0;
+                    return `<div style="width:110px; text-align:center; padding:12px 8px; border-radius:10px; border:1.5px solid ${isCur?'#c99a3a':'var(--line)'}; background:${isCur?'linear-gradient(160deg,#8a2c3b,#6d1f2c)':'var(--paper-2)'};">
+                      <div style="font-family:'Space Mono',monospace; font-size:12px; color:${isCur?'#e5cfa0':'var(--ink-soft)'};">${curY+idx}</div>
+                      <div style="font-family:'Playfair Display',serif; font-weight:700; font-size:28px; color:${isCur?'#e6bc5c':'var(--maroon)'};">${entry.final}</div>
+                      <div style="font-size:9.5px; text-transform:uppercase; color:${isCur?'#f1e2c2':'var(--ink-soft)'};">${meaning}</div>
+                    </div>`;
+                  }).join('');
+                })()}
+              </div>
+            </div>
+          </div>`),
+
+        wrap(`
+          <div style="padding:20px 50px 40px; box-sizing:border-box;">
+            <div class="card">
+              <h2>${t.personality}</h2>
+              <p style="font-size:13.5px; line-height:1.7; color:var(--ink);">${mp.personality}</p>
+              <h3 style="color:var(--maroon); font-size:15px; margin:16px 0 6px;">${t.strengths}</h3>
+              <p style="font-size:13.5px; line-height:1.7; color:var(--ink);">${mp.strengths}</p>
+              <h3 style="color:var(--maroon); font-size:15px; margin:16px 0 6px;">${t.weaknesses}</h3>
+              <p style="font-size:13.5px; line-height:1.7; color:var(--ink);">${mp.weaknesses}</p>
+              <h3 style="color:var(--maroon); font-size:15px; margin:16px 0 6px;">${t.parenting}</h3>
+              <p style="font-size:13.5px; line-height:1.7; color:var(--ink);">${mp.parenting}</p>
+            </div>
+          </div>`),
+
+        wrap(`
+          <div style="padding:20px 50px 40px; box-sizing:border-box;">
+            <div class="card">
+              <h2>${t.combo}</h2>
+              <p style="font-size:13.5px; line-height:1.7; color:var(--ink);">${buildCombinationText(R.mulank, R.bhagyank, reportLang)}</p>
+            </div>
+          </div>`),
+
+        wrap(`
+          <div style="padding:20px 50px 40px; box-sizing:border-box;">
+            <div class="card">
+              <h2>${t.planes}</h2>
+              ${planesHTML}
+            </div>
+          </div>`),
+
+        wrap(`
+          <div style="padding:20px 50px 40px; box-sizing:border-box;">
+            <div class="card">
+              <h2>${t.signature}</h2>
+              <ol style="font-size:13.5px; line-height:2; color:var(--ink); padding-left:20px;">
+                ${signatureItems.map(s=>`<li>${s}</li>`).join('')}
+              </ol>
+            </div>
+          </div>`),
+
+        wrap(`
+          <div style="padding:20px 50px 40px; box-sizing:border-box;">
+            <div class="card">
+              <h2>${t.luckyNum}</h2>
+              <p style="font-size:14px; color:var(--ink);"><b>${t.lucky}:</b> ${lt.friendly.join(', ')}</p>
+              <p style="font-size:14px; color:var(--ink);"><b>${t.unlucky}:</b> ${lt.unfriendly.join(', ')}</p>
+              ${neutral.length? `<p style="font-size:14px; color:var(--ink);"><b>${t.neutral}:</b> ${neutral.join(', ')}</p>` : ''}
+              <h3 style="color:var(--maroon); font-size:14px; margin:14px 0 4px;">${t.luckyDates}</h3>
+              <p style="font-size:13px; color:var(--ink);">${luckyDates.join(', ')}</p>
+              <h3 style="color:var(--maroon); font-size:14px; margin:10px 0 4px;">${t.unluckyDates}</h3>
+              <p style="font-size:13px; color:var(--ink);">${unluckyDates.join(', ')}</p>
+            </div>
+          </div>`),
+
+        wrap(`
+          <div style="padding:20px 50px 40px; box-sizing:border-box;">
+            <div class="card">
+              <h2>${t.luckyColor}</h2>
+              <p style="font-size:14px; color:var(--ink);"><b>${t.luckyColorL}:</b> ${myColors.join(', ')}</p>
+              <p style="font-size:14px; color:var(--ink);"><b>${t.unluckyColorL}:</b> ${avoidColors.join(', ')}</p>
+            </div>
+          </div>`),
+
+        wrap(`
+          <div style="padding:20px 50px 40px; box-sizing:border-box;">
+            <div class="card">
+              <h2>${t.businessCard}</h2>
+              <ol style="font-size:13.5px; line-height:2; color:var(--ink); padding-left:20px;">
+                ${cardItems.map(s=>`<li>${s}</li>`).join('')}
+              </ol>
+              ${gridHTML({4:1,9:1,2:1,3:1,5:1,7:1,8:1,1:1,6:1})}
+            </div>
+          </div>`),
+
+        wrap(`
+          <div style="padding:20px 50px 40px; box-sizing:border-box;">
+            <div class="card">
+              <h2>${t.relationship}</h2>
+              <p style="font-size:13.5px; line-height:1.7; color:var(--ink);">${relText}</p>
+              <p style="font-size:15px; color:var(--maroon); font-weight:700; margin-top:10px;">${reportLang==='hi'?`स्कोर: ${relScore} / 6`:`Score: ${relScore} / 6`}</p>
+            </div>
+          </div>`),
+
+        wrap(`
+          <div style="min-height:${PAGE_PX}px; display:flex; align-items:center; justify-content:center; box-sizing:border-box;">
+            <h1 style="font-family:'Cormorant Garamond',serif; color:#e6bc5c; font-size:40px;">${t.thankyou}</h1>
+          </div>`)
+      ];
+
+      const container = document.createElement('div');
+      container.style.position='fixed';
+      container.style.left='-10000px';
+      container.style.top='0';
+      container.style.zIndex='-1';
+      sections.forEach(sec=>{
+        const wrapper=document.createElement('div');
+        wrapper.innerHTML=sec;
+        container.appendChild(wrapper.firstElementChild);
+      });
+      document.body.appendChild(container);
+
+      // allow fonts/layout to settle
+      await new Promise(res=>setTimeout(res, 200));
+
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({
+        orientation:'p', unit:'mm', format:'a4',
+        encryption:{ userPassword: confirmedPwd, ownerPassword: confirmedPwd, userPermissions:['print'] }
+      });
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      let y = 0;
+      let pageHasContent = false;
+
+      for(let i=0; i<container.children.length; i++){
+        const el = container.children[i];
+        const canvas = await html2canvas(el, { scale:2, backgroundColor:'#1c1230', useCORS:true, windowWidth:CW });
+        const imgWidth = pageWidth;
+        const imgHeight = canvas.height * imgWidth / canvas.width;
+        const imgData = canvas.toDataURL('image/png');
+
+        if(imgHeight > pageHeight + 0.5){
+          // section taller than one page — slice it internally
+          if(pageHasContent){ pdf.addPage(); y=0; }
+          let heightLeft = imgHeight;
+          let position = 0;
+          pdf.addImage(imgData,'PNG',0,position,imgWidth,imgHeight);
+          heightLeft -= pageHeight;
+          while(heightLeft > 0){
+            position = heightLeft - imgHeight;
+            pdf.addPage();
+            pdf.addImage(imgData,'PNG',0,position,imgWidth,imgHeight);
+            heightLeft -= pageHeight;
+          }
+          pageHasContent = false;
+          y = 0;
+          if(i < container.children.length-1){ pdf.addPage(); }
+          continue;
+        }
+
+        if(y + imgHeight > pageHeight + 0.5){
+          pdf.addPage();
+          y = 0;
+        }
+        pdf.addImage(imgData,'PNG',0,y,imgWidth,imgHeight);
+        y += imgHeight;
+        pageHasContent = true;
+      }
+
+      document.body.removeChild(container);
+
+      const nameForFile = R.fullName.trim().replace(/\s+/g,'_') || 'Numerology_Report';
+      pdf.save(`${nameForFile}_Life_Path_Report.pdf`);
+
+    }catch(err){
+      alert('Report banane mein error aayi. Kripya dobara try karein.');
+      console.error(err);
+    }finally{
+      btn.disabled = false;
+      btn.textContent = originalText;
+    }
+  });
+</script>
+</body>
+</html>
